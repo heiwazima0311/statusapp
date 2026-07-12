@@ -359,11 +359,6 @@
       <div class="field"><label>上昇ポイント</label>
         <div class="stepper"><button type="button" id="rMinus">−</button><input id="rPts" class="num" value="1" inputmode="numeric"><button type="button" id="rPlus">＋</button></div></div>
     </div>
-    <div id="rBiz" style="display:none">
-      <div class="field"><label>その時点の月収</label>
-        <div class="income" style="border:none;padding:0"><input type="text" id="rIncome" class="num" placeholder="0" inputmode="numeric"><span class="unit">万円 / 月</span></div>
-        <p style="font-size:11px;color:var(--muted2);margin:8px 2px 0">Lv10=100万・Lv30=500万・Lv100=1000万 で自動換算。</p></div>
-    </div>
     <div class="modal-actions"><button class="mbtn ghost" id="rCancel">キャンセル</button><button class="mbtn primary" id="rSave">記録する</button></div>
   </div>
 </div>
@@ -399,27 +394,30 @@ const $$=s=>document.querySelectorAll(s);
 
 /* ================= スキル定義 ================= */
 const SKILLS=[
-  {id:"business",name:"ビジネス / お金稼ぎ",short:"ビジネス",icon:"¥",color:"#ff9f0a",type:"income",
-   challenge:"稼ぐ力。月収でレベルが決まる特別スキル。まずは仕組みを作り、額を積み上げる。",
+  {id:"business",name:"ビジネス / お金稼ぎ",short:"ビジネス",icon:"¥",color:"#ff9f0a",
+   challenge:"顔出しなしYouTube×AIで稼ぐ力を作る。動画を出し、収益の4本柱を積み上げる。",
    milestones:[
-     {lv:1,t:"「稼ぐ」を本気で決める",d:"月収10万。お金は価値提供の対価だと腹落ちさせる"},
-     {lv:2,t:"誰の何の役に立つか決める",d:"月収20万。提供する価値を1つ言葉にする"},
-     {lv:3,t:"自分の力で1円稼ぐ",d:"月収30万。個人で稼ぐ体験を作る"},
-     {lv:5,t:"副業・収入源を1本作る",d:"月収50万。労働以外の入口を持つ"},
-     {lv:7,t:"得意を売れる形にする",d:"月収70万。スキルを商品・サービスにする"},
-     {lv:10,t:"月収100万円",d:"仕組み化で再現性を作る"},
-     {lv:14,t:"単価を上げる",d:"月収180万。希少性で価格を引き上げる"},
-     {lv:18,t:"月収250万",d:"意図的練習でスキルを磨き続ける"},
-     {lv:22,t:"人に任せ始める",d:"月収340万。自分の時間を超える"},
-     {lv:30,t:"月収500万円",d:"人とお金にレバレッジをかける"},
-     {lv:38,t:"収入源を複数持つ",d:"月収560万。リスクを分散する"},
-     {lv:45,t:"月収600万",d:"利益を再投資し複利を効かせる"},
-     {lv:55,t:"ストック収入を作る",d:"月収680万。フローから資産収入へ"},
-     {lv:60,t:"月収700万",d:"資産が資産を生む状態に近づく"},
-     {lv:70,t:"事業を仕組み化する",d:"月収790万。自分が抜けても回る形に"},
-     {lv:80,t:"月収850万",d:"チームと仕組みで規模を拡大"},
-     {lv:90,t:"影響範囲を広げる",d:"月収930万。価値をより大きく届ける"},
-     {lv:100,t:"月収1000万円",d:"自分が動かなくても価値が回り続ける"}],presets:[]},
+     {lv:1,t:"ニッチを1つに絞る",d:"個人金融×AI/自動化。競合の穴に一点張りする"},
+     {lv:2,t:"チャンネルを開設する",d:"顔出しなしで即スタート。完璧より公開を優先"},
+     {lv:3,t:"ASP（A8/もしも）に登録",d:"開設と同時に無料登録。収益の器を先に作る"},
+     {lv:5,t:"1本目のロング動画を公開",d:"画面録画で実演。まず1本を世に出す"},
+     {lv:8,t:"審査用ブログを1本開設",d:"書き起こし+補足。金融アフィリ審査はサイト単位"},
+     {lv:11,t:"動画を5本公開する",d:"型を探すため量をこなす。ロング週2本ペース"},
+     {lv:14,t:"Shorts運用を軌道に乗せる",d:"ロングから切り出し。初期の発見はShortsが最速"},
+     {lv:18,t:"第1段アフィリを設置",d:"家計簿アプリ等・審査の緩い案件から。PR表記必須"},
+     {lv:22,t:"登録者100人",d:"最初の壁。1動画1テーマで積み上げる"},
+     {lv:27,t:"初のアフィリが発生",d:"発生した案件に動画テーマを寄せていく"},
+     {lv:33,t:"動画20本・登録者500人",d:"勝ち負けが見え始める。負けパターンを止める"},
+     {lv:40,t:"AdSense収益化条件を達成",d:"登録1,000＋総再生4,000時間。土台が稼働"},
+     {lv:48,t:"証券口座アフィリに申請（第2段）",d:"実績+ブログを添えて申請。否認は再申請前提"},
+     {lv:56,t:"デジタル商品を1つ公開",d:"プロンプト集/テンプレ。利益率ほぼ100%"},
+     {lv:64,t:"LINEリスト300人",d:"リードマグネットで見込み客を資産化する"},
+     {lv:72,t:"証券口座アフィリを主柱化（第3段）",d:"新NISA動画の概要欄最上部に配置"},
+     {lv:80,t:"4本柱が回り始める",d:"アフィリ＋商品＋AdSense＋スポンサー"},
+     {lv:88,t:"月10万円を突破",d:"B/C複製のトリガー。勝ち型が確立した合図"},
+     {lv:94,t:"月20万円に到達",d:"半分以上をアフィリ＋商品で作る設計"},
+     {lv:100,t:"チャンネルを3つに複製",d:"型をB/Cへ展開。自分が抜けても回る仕組みへ"}],
+   presets:[{t:"ロング動画を1本公開した",p:3},{t:"Shortsを1本公開した",p:1},{t:"フック・台本をAIで作った",p:1},{t:"サムネイルを作った",p:1},{t:"SEO（タイトル/説明/タグ）を設定した",p:1},{t:"10媒体に拡散した",p:1},{t:"ASP登録・アフィリ案件に申請した",p:2},{t:"概要欄にアフィリを設置した",p:1},{t:"審査用ブログを1記事書いた",p:1},{t:"デジタル商品を作った・公開した",p:3},{t:"LINEでリードマグネットを配布した",p:2},{t:"月次監査（勝ち負け分析）をした",p:2}]},
   {id:"comm",name:"コミュニケーション",short:"コミュ力",icon:"💬",color:"#12b6e8",
    challenge:"人との縁を死ぬほど大切にする。ゴルフや会食に顔を出す。人に会い、現場に出る。",
    milestones:[
@@ -553,11 +551,6 @@ const SKILLS=[
 const SK=id=>SKILLS.find(s=>s.id===id);
 const CAP=100, MAXTOTAL=SKILLS.length*CAP;
 
-function incomeToLevel(man){man=Math.max(0,man||0);
-  if(man<=100)return Math.round(man/100*10);
-  if(man<=500)return Math.round(10+(man-100)/400*20);
-  if(man<=1000)return Math.round(30+(man-500)/500*70);return 100;}
-
 const RANKS=[
   {min:0,  g:"ブロンズ",     c:"#b5732e", t:"はじまりの一歩"},
   {min:40, g:"シルバー",     c:"#7c8794", t:"習慣がつき始めた"},
@@ -619,16 +612,12 @@ function fmtTime(ts){const d=new Date(ts);return`${d.getMonth()+1}/${d.getDate()
 function todayISO(){const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
 
 /* ================= 導出 ================= */
-function bizIncomeAt(ts){let inc=0,best=-1;for(const e of state.log)if(e.skill==="business"&&e.income!=null&&e.ts<=ts&&e.ts>best){best=e.ts;inc=e.income;}return inc;}
-function currentIncome(){return bizIncomeAt(Date.now());}
 function levelAt(id,ts){
-  if(id==="business")return incomeToLevel(bizIncomeAt(ts));
-  let s=0;for(const e of state.log)if(e.skill===id&&e.ts<=ts)s+=e.pts;return Math.min(CAP,s);}
+  let s=0;for(const e of state.log)if(e.skill===id&&e.ts<=ts)s+=e.pts||0;return Math.min(CAP,s);}
 const levelOf=id=>levelAt(id,Date.now());
 const totalLevel=()=>SKILLS.reduce((a,s)=>a+levelOf(s.id),0);
 function gainInRange(id,from,to){
-  if(id==="business")return Math.max(0,incomeToLevel(bizIncomeAt(to))-incomeToLevel(bizIncomeAt(from-1)));
-  let s=0;for(const e of state.log)if(e.skill===id&&e.ts>=from&&e.ts<=to)s+=e.pts;return s;}
+  let s=0;for(const e of state.log)if(e.skill===id&&e.ts>=from&&e.ts<=to)s+=e.pts||0;return s;}
 const periodGain=(id,key)=>gainInRange(id,P().start(key),P().end(key));
 const totalPeriodGain=key=>SKILLS.reduce((a,s)=>a+periodGain(s.id,key),0);
 function todayRange(){const d=new Date();d.setHours(0,0,0,0);return[d.getTime(),d.getTime()+DAY-1];}
@@ -751,7 +740,7 @@ function renderLog(){
 }
 function logRow(e){
   const s=SK(e.skill)||{color:"#888",short:"?",icon:"?"};
-  const pt=e.skill==="business"?`¥${e.income}万`:`+${e.pts}`;
+  const pt=e.income!=null?`¥${e.income}万`:`+${e.pts}`;
   return`<div class="log-item"><div class="log-dot" style="background:${s.color}">${s.icon}</div>
     <div class="log-body"><div class="log-txt">${escapeHtml(e.text)}</div><div class="log-meta">${s.short} ・ ${fmtTime(e.ts)}</div></div>
     <div class="log-pt" style="color:${s.color}">${pt}</div><button class="log-del" data-del="${e.id}" title="削除">✕</button></div>`;
@@ -764,9 +753,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"
 function openDetail(id,keep){
   detailSkill=id;const s=SK(id),lv=levelOf(id),gain=periodGain(id,viewKey);
   const keys=allKeys().slice(-8);
-  const chart=id==="business"
-    ? keys.map(k=>({label:P().tick(k),value:incomeToLevel(bizIncomeAt(P().end(k))),cur:k===viewKey}))
-    : keys.map(k=>({label:P().tick(k),value:periodGain(id,k),cur:k===viewKey}));
+  const chart=keys.map(k=>({label:P().tick(k),value:periodGain(id,k),cur:k===viewKey}));
   const logs=state.log.filter(e=>e.skill===id).sort((a,b)=>b.ts-a.ts).slice(0,40);
   const road=s.milestones.map(m=>{const done=lv>=m.lv;
     return`<div class="ms ${done?'done':''}"><div class="mk-ic" style="${done?`background:${s.color}`:''}">${done?'✓':''}</div>
@@ -774,16 +761,8 @@ function openDetail(id,keep){
       <div class="mk-body"><div class="mk-tx">${m.t}</div>${m.d?`<div class="mk-d">${escapeHtml(m.d)}</div>`:''}</div></div>`;}).join("");
 
   // 経験を積む
-  let action;
-  if(id==="business"){
-    action=`<div class="income"><label>月収</label>
-      <input type="text" id="dIncome" class="num" value="${currentIncome()||''}" placeholder="0" inputmode="numeric">
-      <span class="unit">万円/月</span><button class="set" id="dIncomeSet">反映</button></div>
-      <p style="font-size:11px;color:var(--muted2);margin:8px 2px 0">現在 Lv${lv}（月収 ${currentIncome()||0}万）。</p>`;
-  }else{
-    action=`<div class="quick-chips">${s.presets.map((p,i)=>`<button class="qchip" data-qp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("")}
+  const action=`<div class="quick-chips">${s.presets.map((p,i)=>`<button class="qchip" data-qp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("")}
       <button class="qchip custom" id="dCustom">＋ 自由記録</button></div>`;
-  }
 
   // 目標
   const goal=goalOf(id),gg=goalGain(id),gpct=goal>0?Math.min(gg/goal*100,100):0;
@@ -797,17 +776,6 @@ function openDetail(id,keep){
        :`<div class="goaloff">「＋」で今月の目標を決めると達成率が表示されます。0 で目標オフ。</div>`}
     </div>`;
 
-  // ビジネス：過去の月収の後入力
-  let backfill="";
-  if(id==="business"){
-    let mk=curMonth();const rows=[];for(let i=0;i<6;i++){rows.push(mk);mk=shiftMonth(mk,-1);}
-    backfill=`<div class="block-t">過去の月収を入力</div>
-      <div class="card" style="padding:12px 14px">
-        ${rows.map(k=>`<div class="bfrow"><span class="m">${mLabelF(k)}</span>
-          <input class="num" data-bf="${k}" value="${bizIncomeAt(monthEnd(k))||''}" placeholder="0" inputmode="numeric"><span class="u">万</span></div>`).join("")}
-        <button class="savebtn" id="bfSave">まとめて保存</button>
-        <p style="font-size:11px;color:var(--muted2);margin:10px 2px 0">各月の月末時点の月収として登録されます。空欄はスキップ。</p></div>`;
-  }
 
   $("#detailBody").innerHTML=`
     <div class="sheet-h" style="margin-bottom:2px"><div></div><button class="closex" id="dClose">✕</button></div>
@@ -817,9 +785,8 @@ function openDetail(id,keep){
         <span class="dh-gain" style="color:${gain>0?'var(--good)':'var(--muted2)'};background:${gain>0?'color-mix(in srgb,var(--good) 13%,transparent)':'var(--card2)'}">${P().label(viewKey)} ${gain>0?'+'+gain:'±0'}</span></div></div>
     <div class="block-t">経験を積む</div>${action}
     ${goalBlock}
-    <div class="block-t">${id==="business"?"月収レベルの推移":`${periodMode==="week"?"週":"月"}ごとの成長`}</div>
+    <div class="block-t">${periodMode==="week"?"週":"月"}ごとの成長</div>
     <div class="card trend"><div class="chartbox">${barChart(chart,{color:s.color})}</div></div>
-    ${backfill}
     <div class="block-t">レベルロードマップ</div><div class="roadmap">${road}</div>
     <div class="block-t">このスキルの記録（${logs.length}）</div>
     <div class="card log-list">${logs.length?logs.map(logRow).join(""):'<div class="empty">まだ記録がありません</div>'}</div>`;
@@ -830,22 +797,8 @@ function openDetail(id,keep){
   $("#gMinus").onclick=()=>gset((+$("#gInput").value||0)-1);
   $("#gPlus").onclick=()=>gset((+$("#gInput").value||0)+1);
   $("#gInput").onchange=()=>gset(+$("#gInput").value||0);
-  if(id==="business"){
-    const apply=()=>{const v=parseInt(($("#dIncome").value||"").replace(/[^\d]/g,""),10)||0;addIncome(v,Date.now());};
-    $("#dIncomeSet").onclick=apply;$("#dIncome").onkeydown=e=>{if(e.key==="Enter")apply();};
-    $("#bfSave").onclick=()=>{
-      let n=0;$$("#detailBody [data-bf]").forEach(inp=>{
-        const k=inp.dataset.bf,raw=inp.value.trim();if(raw==="")return;
-        const man=parseInt(raw.replace(/[^\d]/g,""),10);if(isNaN(man))return;
-        if(man===bizIncomeAt(monthEnd(k)))return;
-        const y=+k.slice(0,4),m=+k.slice(4,6);
-        state.log.push({id:uid(),skill:"business",text:`月収 ${man}万 を登録`,ts:new Date(y,m-1,15,12).getTime(),income:man});n++;});
-      if(n){save();render();openDetail(id,true);toast(s,0,0,0,`${n}ヶ月分の月収を保存`);}
-    };
-  }else{
-    $$("#detailBody [data-qp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.qp];addExp(id,p.t,p.p,Date.now());});
-    $("#dCustom").onclick=()=>{closeDetail();openRecord(id);};
-  }
+  $$("#detailBody [data-qp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.qp];addExp(id,p.t,p.p,Date.now());});
+  $("#dCustom").onclick=()=>{closeDetail();openRecord(id);};
   if(!keep){$("#scrimD").classList.add("on");$("#sheetD").classList.add("on");}
 }
 function closeDetail(){$("#scrimD").classList.remove("on");$("#sheetD").classList.remove("on");detailSkill=null;}
@@ -858,12 +811,6 @@ function addExp(id,text,pts,ts){
   const after=levelOf(id);
   if(P().key(ts)!==viewKey&&allKeys().includes(P().key(ts)))viewKey=P().key(ts);
   render();if(detailSkill)openDetail(detailSkill,true);toast(s,before,after,pts);}
-function addIncome(man,ts){
-  const s=SK("business"),before=levelOf("business");
-  state.log.push({id:uid(),skill:"business",text:`月収 ${man}万 を登録`,ts,income:man});save();
-  const after=levelOf("business");
-  if(P().key(ts)!==viewKey&&allKeys().includes(P().key(ts)))viewKey=P().key(ts);
-  render();if(detailSkill)openDetail(detailSkill,true);toast(s,before,after,after-before,`月収 ${man}万 を記録`);}
 function toast(s,before,after,pts,customMsg){
   const up=after>before,el=document.createElement("div");el.className="toast";
   el.innerHTML=`<div class="tic" style="background:${s.color}">${up?'▲':'✓'}</div>
@@ -879,16 +826,14 @@ function openRecord(preferId){
   $("#rDate").value=todayISO();
   $("#rSeg").innerHTML=SKILLS.map(s=>`<div class="seg" data-seg="${s.id}"><span class="d" style="background:${s.color}"></span>${s.short}</div>`).join("");
   $$("#rSeg .seg").forEach(el=>el.onclick=()=>{recSkill=el.dataset.seg;syncRecSkill();});
-  $("#rText").value="";$("#rPts").value="1";$("#rIncome").value=currentIncome()||"";
+  $("#rText").value="";$("#rPts").value="1";
   syncRecSkill();$("#scrimR").classList.add("on");$("#sheetR").classList.add("on");}
 function syncRecSkill(){
   $$("#rSeg .seg").forEach(el=>{const s=SK(el.dataset.seg),on=el.dataset.seg===recSkill;
     el.classList.toggle("on",on);el.style.boxShadow=on?`0 0 0 2px ${s.color} inset`:"";el.style.borderColor=on?"transparent":"";});
-  const biz=recSkill==="business";
-  $("#rBiz").style.display=biz?"block":"none";$("#rNonBiz").style.display=biz?"none":"block";
-  if(!biz){const s=SK(recSkill);
-    $("#rPresets").innerHTML=s.presets.map((p,i)=>`<button class="qchip" data-rp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("");
-    $$("#rPresets [data-rp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.rp];$("#rText").value=p.t;$("#rPts").value=p.p;});}
+  const s=SK(recSkill);
+  $("#rPresets").innerHTML=s.presets.map((p,i)=>`<button class="qchip" data-rp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("");
+  $$("#rPresets [data-rp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.rp];$("#rText").value=p.t;$("#rPts").value=p.p;});
 }
 function dateTs(){const v=$("#rDate").value;if(!v)return Date.now();const[y,m,d]=v.split("-").map(Number);const now=new Date();return new Date(y,m-1,d,now.getHours(),now.getMinutes()).getTime();}
 function closeRecord(){$("#scrimR").classList.remove("on");$("#sheetR").classList.remove("on");}
@@ -898,7 +843,6 @@ $("#rMinus").onclick=()=>{let v=+$("#rPts").value||1;$("#rPts").value=Math.max(1
 $("#rPlus").onclick=()=>{let v=+$("#rPts").value||1;$("#rPts").value=Math.min(20,v+1);};
 $("#rSave").onclick=()=>{
   const ts=dateTs();
-  if(recSkill==="business"){const man=parseInt(($("#rIncome").value||"").replace(/[^\d]/g,""),10);if(isNaN(man)){$("#rIncome").focus();return;}addIncome(man,ts);closeRecord();return;}
   const text=$("#rText").value.trim();if(!text){$("#rText").focus();return;}
   const pts=Math.max(1,Math.min(20,parseInt($("#rPts").value,10)||1));
   addExp(recSkill,text,pts,ts);closeRecord();};
