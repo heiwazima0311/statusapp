@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LIFE STATUS — 人生ステータス</title>
+<!-- ==== PWA / iOS ホーム画面アプリ ==== -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11151f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life Status">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f7; --backdrop:#e7ebf3; --card:#ffffff; --card2:#f5f7fc;
+    --text:#161d2b; --muted:#6b7690; --muted2:#9aa4bc; --line:#e7ebf3; --line2:#dde3ef;
+    --accent:#2b8cff; --accent2:#1fb6c9; --ring-track:#eceff6;
+    --shadow:0 10px 30px rgba(26,40,70,.08); --shadow-lg:0 24px 60px rgba(26,40,70,.16);
+    --good:#17c964; --bad:#ff5a6a; --amber:#ff9f0a;
+    --c-business:#ff9f0a; --c-comm:#12b6e8; --c-new:#7b61ff;
+    --c-action:#ff5a6a; --c-challenge:#17c964; --c-love:#ff4f9a; --c-initiative:#ff7a3d;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#11151f; --backdrop:#0b0e15; --card:#171d2a; --card2:#1d2433;
+      --text:#eaf0fb; --muted:#93a0bb; --muted2:#5f6b85; --line:#232b3c; --line2:#2b3446;
+      --ring-track:#232b3c; --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.55);}
+  }
+  :root[data-theme="light"]{ --bg:#eef1f7; --backdrop:#e7ebf3; --card:#ffffff; --card2:#f5f7fc;
+    --text:#161d2b; --muted:#6b7690; --muted2:#9aa4bc; --line:#e7ebf3; --line2:#dde3ef;
+    --ring-track:#eceff6; --shadow:0 10px 30px rgba(26,40,70,.08); --shadow-lg:0 24px 60px rgba(26,40,70,.16);}
+  :root[data-theme="dark"]{ --bg:#11151f; --backdrop:#0b0e15; --card:#171d2a; --card2:#1d2433;
+    --text:#eaf0fb; --muted:#93a0bb; --muted2:#5f6b85; --line:#232b3c; --line2:#2b3446;
+    --ring-track:#232b3c; --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.55);}
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--backdrop);color:var(--text);
+    min-height:100vh;-webkit-font-smoothing:antialiased}
+  .num{font-family:"Poppins",sans-serif;font-variant-numeric:tabular-nums}
+  button{font-family:inherit}
+  .phone{max-width:468px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
+    padding-bottom:96px;box-shadow:0 0 80px rgba(0,0,0,.06)}
+
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(12px);padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line)}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .app-name{display:flex;align-items:center;gap:9px}
+  .app-name .mk{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;color:#fff;font-family:"Poppins";font-weight:700;font-size:15px}
+  .app-name b{font-family:"Poppins";font-weight:700;font-size:15px;letter-spacing:.02em}
+  .app-name span{font-size:10.5px;color:var(--muted2);display:block;margin-top:-2px;letter-spacing:.06em}
+  .hbtns{display:flex;gap:7px}
+  .icobtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:var(--card);
+    color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.15s}
+  .icobtn:hover{color:var(--text);border-color:var(--muted2)}
+
+  .periodtabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+    padding:3px;margin:12px auto 0;width:max-content}
+  .periodtabs button{border:none;background:transparent;color:var(--muted);font-family:"Poppins";font-weight:600;
+    font-size:12.5px;padding:6px 20px;border-radius:9px;cursor:pointer;transition:.15s}
+  .periodtabs button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+
+  .monthnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+  .monthnav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--card);
+    color:var(--text);font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+  .monthnav button:hover:not(:disabled){background:var(--card2);border-color:var(--muted2)}
+  .monthnav button:disabled{opacity:.32;cursor:default}
+  .monthnav .mlabel{font-family:"Poppins";font-weight:600;font-size:15px;min-width:150px;text-align:center}
+  .monthnav .mlabel small{display:block;font-size:10px;color:var(--muted2);font-weight:500;letter-spacing:.06em;margin-top:1px}
+
+  .body{padding:16px 16px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}
+  .sec-title h2{margin:0;font-size:13px;font-family:"Poppins";font-weight:600;letter-spacing:.04em;color:var(--muted)}
+  .sec-title .link{font-size:11.5px;color:var(--accent);cursor:pointer}
+
+  .hero{padding:22px 20px;display:flex;align-items:center;gap:18px}
+  .hero .ringwrap{position:relative;flex:none}
+  .ringcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .hero .ringcenter .big{font-family:"Poppins";font-weight:800;font-size:36px;line-height:.9}
+  .hero .ringcenter .lbl{font-size:9px;color:var(--muted2);letter-spacing:.1em;font-weight:600;margin-top:3px;text-align:center}
+  .hero-info{flex:1;min-width:0}
+  .hero-rank{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;padding:5px 12px;border-radius:20px;font-family:"Poppins";font-weight:700;font-size:12.5px}
+  .hero-rank .g{background:rgba(255,255,255,.25);border-radius:6px;padding:0 6px;font-size:12px}
+  .streak{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--amber);
+    background:color-mix(in srgb,var(--amber) 14%,transparent);padding:5px 11px;border-radius:20px}
+  .hero-title{font-weight:700;font-size:15px;margin:9px 0 3px}
+  .hero-sub{font-size:11.5px;color:var(--muted)}
+  .hero-prog{margin-top:11px}
+  .hero-prog .t{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:5px}
+  .track{height:7px;border-radius:6px;background:var(--ring-track);overflow:hidden}
+  .track>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .hero-chip{display:inline-flex;align-items:center;gap:5px;margin-top:11px;font-size:11.5px;color:var(--good);
+    background:color-mix(in srgb,var(--good) 12%,transparent);padding:4px 10px;border-radius:20px;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .skill-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;cursor:pointer;
+    transition:.16s;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .skill-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .skill-card:active{transform:translateY(0)}
+  .sc-top{display:flex;align-items:center;justify-content:space-between}
+  .sc-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700}
+  .sc-gain{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;font-family:"Poppins"}
+  .sc-gain.up{color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent)}
+  .sc-gain.zero{color:var(--muted2);background:var(--card2)}
+  .sc-name{font-size:12.5px;font-weight:700;margin-top:12px}
+  .sc-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:8px}
+  .sc-lv{display:flex;align-items:baseline;gap:3px}
+  .sc-lv .n{font-family:"Poppins";font-weight:800;font-size:30px;line-height:.85}
+  .sc-lv .u{font-size:10px;color:var(--muted2);font-weight:600}
+  .sc-bar{height:6px;border-radius:5px;background:var(--ring-track);overflow:hidden;margin-top:10px;position:relative}
+  .sc-bar>i{display:block;height:100%;border-radius:5px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .sc-goal{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-top:7px;font-weight:600}
+  .sc-goal.done{color:var(--good)}
+
+  .trend{padding:18px}
+  .trend-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4px}
+  .trend-head .big{font-family:"Poppins";font-weight:800;font-size:30px;line-height:1}
+  .trend-head .big small{font-size:13px;color:var(--muted);font-weight:600}
+  .trend-head .cap{font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+  .chartbox{overflow-x:auto}
+
+  .log-list{padding:6px}
+  .log-item{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;transition:.14s}
+  .log-item:hover{background:var(--card2)}
+  .log-item+.log-item{border-top:1px solid var(--line)}
+  .log-dot{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+  .log-body{flex:1;min-width:0}
+  .log-txt{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .log-meta{font-size:10.5px;color:var(--muted2);margin-top:2px}
+  .log-pt{font-family:"Poppins";font-weight:700;font-size:15px;flex:none}
+  .log-del{width:26px;height:26px;border-radius:8px;border:none;background:transparent;color:var(--muted2);
+    cursor:pointer;font-size:14px;flex:none;opacity:0;transition:.14s}
+  .log-item:hover .log-del{opacity:1}
+  .log-del:hover{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+  .empty{padding:34px 20px;text-align:center;color:var(--muted2);font-size:12.5px;line-height:1.7}
+
+  .recordbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:468px;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom));z-index:30;
+    background:linear-gradient(180deg,transparent,var(--bg) 32%)}
+  .recordbtn{width:100%;border:none;border-radius:16px;padding:15px;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-family:"Poppins";font-weight:700;font-size:15px;letter-spacing:.02em;
+    box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 40%,transparent);display:flex;align-items:center;justify-content:center;gap:8px}
+  .recordbtn:active{transform:scale(.985)}
+
+  .scrim{position:fixed;inset:0;background:rgba(10,14,22,.55);backdrop-filter:blur(4px);z-index:50;
+    opacity:0;visibility:hidden;transition:.25s}
+  .scrim.on{opacity:1;visibility:visible}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%) translateY(100%);
+    width:100%;max-width:468px;max-height:92vh;overflow-y:auto;z-index:55;background:var(--bg);
+    border-radius:26px 26px 0 0;transition:transform .32s cubic-bezier(.2,.9,.25,1);box-shadow:0 -20px 60px rgba(0,0,0,.28)}
+  .sheet.on{transform:translateX(-50%) translateY(0)}
+  .grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:10px auto 4px}
+  .sheet-pad{padding:8px 20px 30px}
+
+  .dh{display:flex;align-items:center;gap:16px;padding:8px 0 4px}
+  .dh .ringwrap{position:relative;flex:none}
+  .dh .ringcenter .big{font-family:"Poppins";font-weight:800;font-size:26px;line-height:.85}
+  .dh .ringcenter .u{font-size:9px;color:var(--muted2);font-weight:600;letter-spacing:.1em}
+  .dh-info h3{margin:0;font-size:18px;font-weight:700}
+  .dh-info .cha{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .dh-gain{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;font-family:"Poppins";padding:3px 10px;border-radius:20px}
+
+  .block-t{font-size:11.5px;font-family:"Poppins";font-weight:600;letter-spacing:.04em;color:var(--muted);
+    margin:22px 2px 10px;text-transform:uppercase}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .qchip{font-size:12.5px;color:var(--text);background:var(--card);border:1px solid var(--line2);
+    padding:9px 13px;border-radius:14px;cursor:pointer;transition:.14s;display:flex;align-items:center;gap:7px;font-weight:500}
+  .qchip:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .qchip .pt{font-family:"Poppins";font-weight:700;font-size:13px}
+  .qchip.custom{border-style:dashed;color:var(--muted)}
+
+  .roadmap{display:flex;flex-direction:column}
+  .ms{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line)}
+  .ms+.ms{margin-top:6px}
+  .ms.done{border-color:var(--line2)}
+  .ms .mk-ic{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;
+    font-family:"Poppins";border:2px solid var(--line2);color:var(--muted2);background:var(--card2);margin-top:1px}
+  .ms.done .mk-ic{border-color:transparent;color:#fff}
+  .ms .mk-lv{font-family:"Poppins";font-weight:700;font-size:12px;color:var(--muted);flex:none;width:40px;margin-top:2px}
+  .ms .mk-body{flex:1;min-width:0}
+  .ms .mk-tx{font-size:12.5px;font-weight:600;line-height:1.35}
+  .ms.done .mk-tx{font-weight:700}
+  .ms .mk-d{font-size:10.5px;color:var(--muted2);line-height:1.5;margin-top:3px}
+
+  .goalcard{padding:15px}
+  .goalcard .gt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .goalcard .gt .lbl{font-size:12px;color:var(--muted);font-weight:600}
+  .goalprog{margin-top:13px}
+  .goalprog .pt{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .goalprog .pt b{color:var(--text);font-family:"Poppins"}
+  .goaloff{font-size:11.5px;color:var(--muted2);margin-top:10px}
+
+  .bfrow{display:flex;align-items:center;gap:10px;padding:8px 4px}
+  .bfrow+.bfrow{border-top:1px solid var(--line)}
+  .bfrow .m{font-family:"Poppins";font-weight:600;font-size:12.5px;width:64px;color:var(--muted)}
+  .bfrow input{flex:1;background:var(--card2);border:1px solid var(--line2);color:var(--text);font:inherit;font-weight:700;
+    font-family:"Poppins";padding:8px 11px;border-radius:10px;text-align:right;outline:none}
+  .bfrow input:focus{border-color:var(--c-business)}
+  .bfrow .u{font-size:11px;color:var(--muted2);width:26px}
+
+  .income{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);padding:13px;border-radius:15px}
+  .income label{font-size:12px;color:var(--muted);font-weight:600}
+  .income input{flex:1;min-width:90px;background:var(--card2);border:1px solid var(--line2);color:var(--text);
+    font:inherit;font-weight:700;padding:9px 12px;border-radius:11px;text-align:right;outline:none;font-family:"Poppins"}
+  .income input:focus{border-color:var(--c-business)}
+  .income .unit{font-size:12px;color:var(--muted)}
+  .income .set{font-family:"Poppins";font-weight:700;font-size:12.5px;color:#fff;background:var(--c-business);border:none;padding:9px 16px;border-radius:11px;cursor:pointer}
+  .savebtn{width:100%;margin-top:12px;font-family:"Poppins";font-weight:700;font-size:13px;color:#fff;
+    background:var(--c-business);border:none;padding:12px;border-radius:12px;cursor:pointer}
+
+  .field{margin-bottom:15px}
+  .field>label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:7px;font-weight:600}
+  .field input[type=text],.field input[type=date],.field select{width:100%;background:var(--card);border:1px solid var(--line2);
+    color:var(--text);font:inherit;padding:12px;border-radius:13px;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .segskill{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .segskill .seg{padding:11px 6px;border-radius:13px;border:1px solid var(--line2);background:var(--card);cursor:pointer;
+    text-align:center;font-size:11px;font-weight:600;transition:.14s;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .segskill .seg .d{width:18px;height:18px;border-radius:6px}
+  .stepper{display:flex;align-items:center;gap:0;max-width:170px}
+  .stepper button{width:44px;height:46px;background:var(--card);border:1px solid var(--line2);color:var(--text);
+    font-size:20px;cursor:pointer;font-family:"Poppins"}
+  .stepper button:first-child{border-radius:13px 0 0 13px}
+  .stepper button:last-child{border-radius:0 13px 13px 0}
+  .stepper input{text-align:center;border-radius:0;border-left:none;border-right:none;font-family:"Poppins";font-weight:700;font-size:19px;height:46px;width:60px}
+  .modal-actions{display:flex;gap:10px;margin-top:6px}
+  .mbtn{flex:1;font-family:"Poppins";font-weight:700;font-size:14px;padding:14px;border-radius:14px;cursor:pointer;border:1px solid var(--line2)}
+  .mbtn.ghost{background:var(--card);color:var(--muted)}
+  .mbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .sheet-h h3{margin:0;font-size:18px;font-weight:700}
+  .closex{width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--muted);cursor:pointer;font-size:15px}
+
+  #toasts{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);display:flex;flex-direction:column-reverse;
+    gap:9px;z-index:70;align-items:center;pointer-events:none;width:100%;max-width:440px;padding:0 16px}
+  .toast{background:var(--card);border:1px solid var(--line2);border-radius:15px;padding:12px 16px;box-shadow:var(--shadow-lg);
+    display:flex;align-items:center;gap:12px;width:100%;animation:pop .34s cubic-bezier(.2,1.2,.3,1)}
+  .toast .tic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800;flex:none}
+  .toast .tt{font-size:11px;color:var(--muted);font-weight:600}
+  .toast .tv{font-size:14px;font-weight:700}
+  .toast .tv b{font-family:"Poppins"}
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+  /* ===== ステータスカード（イナズマ風・＋機能） ===== */
+  .izcard{position:relative;border-radius:22px;overflow:hidden;padding:16px;color:#fff;
+    background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 42%,#0b0e15));
+    box-shadow:var(--shadow-lg)}
+  .izcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(120deg,rgba(255,255,255,.18),transparent 42%),radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.14),transparent 60%)}
+  .iz-top{position:relative;display:flex;gap:14px;align-items:center}
+  .iz-portrait{width:98px;flex:none;border-radius:15px;overflow:hidden;background:rgba(0,0,0,.18);
+    border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  .iz-portrait svg{display:block}
+  .iz-id{flex:1;min-width:0}
+  .iz-badge{display:inline-block;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);
+    padding:3px 11px;border-radius:20px;font-family:"Poppins";font-weight:700;font-size:11px;letter-spacing:.02em}
+  .iz-name{font-size:20px;font-weight:800;margin:8px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.35);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iz-type{display:inline-block;background:linear-gradient(135deg,#ffdf7a,#f0a825);color:#5a3d00;
+    font-family:"Poppins";font-weight:800;font-size:11px;padding:3px 11px;border-radius:20px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+  .iz-lvrow{display:flex;align-items:flex-end;gap:16px;margin-top:11px}
+  .iz-lv{font-family:"Poppins";font-weight:700;font-size:14px;line-height:1;opacity:.92}
+  .iz-lv .num{font-size:36px;font-weight:800;margin-left:5px}
+  .iz-next{font-family:"Poppins";font-weight:700;font-size:10.5px;opacity:.85;letter-spacing:.06em;line-height:1.5}
+  .iz-next b{font-size:17px;display:block}
+  .iz-desc{position:relative;margin-top:14px;background:rgba(0,0,0,.24);border-radius:14px;padding:12px 14px}
+  .iz-desc .role{font-weight:800;font-size:13.5px;display:block;margin-bottom:4px}
+  .iz-desc .rtx{font-size:12px;line-height:1.65;opacity:.94}
+  .iz-desc .rmeta{display:flex;gap:16px;margin-top:10px;font-size:10.5px;opacity:.9;font-family:"Poppins";font-weight:600}
+  .iz-desc .rmeta b{font-size:14px;font-weight:800}
+
+  .iz-panel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px;box-shadow:var(--shadow)}
+  .iz-ptitle{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:2px}
+  .iz-ptitle span{font-family:"Poppins";font-weight:700;letter-spacing:.16em;font-size:12px;color:var(--muted)}
+  .iz-ptitle i{height:1px;flex:1;max-width:54px;background:var(--line2)}
+  .iz-radar{overflow:visible}
+  .iz-moves{margin-top:6px}
+  .iz-move{display:flex;align-items:center;gap:10px;padding:8px 4px}
+  .iz-move+.iz-move{border-top:1px solid var(--line)}
+  .iz-move .rk{width:16px;flex:none;font-family:"Poppins";font-weight:800;color:var(--muted2);font-size:12px;text-align:center}
+  .iz-move .barwrap{flex:1;min-width:0;height:24px;border-radius:8px;background:var(--card2);
+    position:relative;display:flex;align-items:center;overflow:hidden}
+  .iz-move .barwrap>i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;
+    background:color-mix(in srgb,var(--mc) 26%,transparent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .iz-move .barwrap .lab{position:relative;display:flex;align-items:center;gap:7px;padding-left:9px;
+    font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iz-move .barwrap .lab .mi{width:18px;height:18px;border-radius:6px;flex:none;display:grid;place-items:center;
+    color:#fff;font-size:11px;font-weight:800}
+  .iz-move .pw{width:34px;flex:none;text-align:right;font-family:"Poppins";font-weight:800;font-size:16px;color:var(--mc)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <header>
+    <div class="head-row">
+      <div class="app-name"><div class="mk">再</div>
+        <div><b>Life Status</b><span>SELF GROWTH TRACKER</span></div></div>
+      <div class="hbtns"><button class="icobtn" id="statusBtn" title="ステータスカード">🎴</button>
+        <button class="icobtn" id="themeBtn" title="テーマ切替">◐</button>
+        <button class="icobtn" id="menuBtn" title="メニュー">⋯</button></div>
+    </div>
+    <div class="periodtabs" id="periodTabs">
+      <button data-p="week">週</button><button data-p="month" class="on">月</button>
+    </div>
+    <div class="monthnav">
+      <button id="prevM" aria-label="前へ">‹</button>
+      <div class="mlabel" id="mLabel">—</div>
+      <button id="nextM" aria-label="次へ">›</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="card hero" id="hero"></div>
+
+    <div class="sec-title"><h2>スキル</h2><span class="link" id="tapHint">タップで詳細 →</span></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="sec-title"><h2>経過観察</h2></div>
+    <div class="card trend" id="trend"></div>
+
+    <div class="sec-title"><h2>活動ログ</h2><span class="link" id="logMonthTag"></span></div>
+    <div class="card log-list" id="logList"></div>
+  </div>
+
+  <div class="recordbar">
+    <button class="recordbtn" id="recordBtn"><span style="font-size:19px;line-height:1">＋</span> 経験を記録する</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div class="scrim" id="scrimD"></div>
+<div class="sheet" id="sheetD"><div class="grab"></div><div class="sheet-pad" id="detailBody"></div></div>
+
+<div class="scrim" id="scrimR"></div>
+<div class="sheet" id="sheetR"><div class="grab"></div>
+  <div class="sheet-pad">
+    <div class="sheet-h"><h3>経験を記録</h3><button class="closex" id="rClose">✕</button></div>
+    <p style="font-size:12px;color:var(--muted);margin:2px 0 18px">過去の日付を選べば「後記録」もできます。</p>
+    <div class="field"><label>日付</label><input type="date" id="rDate"></div>
+    <div class="field"><label>スキル</label><div class="segskill" id="rSeg"></div></div>
+    <div id="rNonBiz">
+      <div class="field"><label>やったこと</label><input type="text" id="rText" placeholder="例：初対面の社長とランチした" maxlength="60"></div>
+      <div class="field"><label>クイック選択</label><div class="quick-chips" id="rPresets"></div></div>
+      <div class="field"><label>上昇ポイント</label>
+        <div class="stepper"><button type="button" id="rMinus">−</button><input id="rPts" class="num" value="1" inputmode="numeric"><button type="button" id="rPlus">＋</button></div></div>
+    </div>
+    <div id="rBiz" style="display:none">
+      <div class="field"><label>その時点の月収</label>
+        <div class="income" style="border:none;padding:0"><input type="text" id="rIncome" class="num" placeholder="0" inputmode="numeric"><span class="unit">万円 / 月</span></div>
+        <p style="font-size:11px;color:var(--muted2);margin:8px 2px 0">Lv10=100万・Lv30=500万・Lv100=1000万 で自動換算。</p></div>
+    </div>
+    <div class="modal-actions"><button class="mbtn ghost" id="rCancel">キャンセル</button><button class="mbtn primary" id="rSave">記録する</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrimM"></div>
+<div class="sheet" id="sheetM"><div class="grab"></div>
+  <div class="sheet-pad">
+    <div class="sheet-h"><h3>メニュー</h3><button class="closex" id="mClose">✕</button></div>
+    <div class="field" style="margin-top:14px"><label>プレイヤー名</label><input type="text" id="mName" maxlength="16"></div>
+    <div class="quick-chips" style="margin-top:6px">
+      <button class="qchip" id="exportBtn">⬇ バックアップ書き出し</button>
+      <button class="qchip" id="importBtn">⬆ 読み込み</button>
+      <button class="qchip" id="resetBtn" style="color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line2))">⟲ 全リセット</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <p style="font-size:11px;color:var(--muted2);margin-top:16px;line-height:1.6">データはこのブラウザ内に自動保存されます。機種変更やバックアップには書き出しを使ってください。</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrimS"></div>
+<div class="sheet" id="sheetS"><div class="grab"></div>
+  <div class="sheet-pad">
+    <div class="sheet-h"><h3>ステータスカード</h3><button class="closex" id="sClose">✕</button></div>
+    <p style="font-size:12px;color:var(--muted);margin:2px 0 16px">あなたの7スキルをまとめた選手カード。記録するほど育ちます。</p>
+    <div id="statusBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+/* ================= スキル定義 ================= */
+const SKILLS=[
+  {id:"business",name:"ビジネス / お金稼ぎ",short:"ビジネス",icon:"¥",color:"#ff9f0a",type:"income",
+   challenge:"稼ぐ力。月収でレベルが決まる特別スキル。まずは仕組みを作り、額を積み上げる。",
+   milestones:[
+     {lv:1,t:"「稼ぐ」を本気で決める",d:"月収10万。お金は価値提供の対価だと腹落ちさせる"},
+     {lv:2,t:"誰の何の役に立つか決める",d:"月収20万。提供する価値を1つ言葉にする"},
+     {lv:3,t:"自分の力で1円稼ぐ",d:"月収30万。個人で稼ぐ体験を作る"},
+     {lv:5,t:"副業・収入源を1本作る",d:"月収50万。労働以外の入口を持つ"},
+     {lv:7,t:"得意を売れる形にする",d:"月収70万。スキルを商品・サービスにする"},
+     {lv:10,t:"月収100万円",d:"仕組み化で再現性を作る"},
+     {lv:14,t:"単価を上げる",d:"月収180万。希少性で価格を引き上げる"},
+     {lv:18,t:"月収250万",d:"意図的練習でスキルを磨き続ける"},
+     {lv:22,t:"人に任せ始める",d:"月収340万。自分の時間を超える"},
+     {lv:30,t:"月収500万円",d:"人とお金にレバレッジをかける"},
+     {lv:38,t:"収入源を複数持つ",d:"月収560万。リスクを分散する"},
+     {lv:45,t:"月収600万",d:"利益を再投資し複利を効かせる"},
+     {lv:55,t:"ストック収入を作る",d:"月収680万。フローから資産収入へ"},
+     {lv:60,t:"月収700万",d:"資産が資産を生む状態に近づく"},
+     {lv:70,t:"事業を仕組み化する",d:"月収790万。自分が抜けても回る形に"},
+     {lv:80,t:"月収850万",d:"チームと仕組みで規模を拡大"},
+     {lv:90,t:"影響範囲を広げる",d:"月収930万。価値をより大きく届ける"},
+     {lv:100,t:"月収1000万円",d:"自分が動かなくても価値が回り続ける"}],presets:[]},
+  {id:"comm",name:"コミュニケーション",short:"コミュ力",icon:"💬",color:"#12b6e8",
+   challenge:"人との縁を死ぬほど大切にする。ゴルフや会食に顔を出す。人に会い、現場に出る。",
+   milestones:[
+     {lv:2,t:"自分から挨拶する",d:"先手の挨拶が関係の入口になる"},
+     {lv:4,t:"相手の名前を呼ぶ",d:"ネームコーリングで距離を縮める"},
+     {lv:6,t:"笑顔とうなずきで聞く",d:"「聞いてます」を態度で示す"},
+     {lv:8,t:"相手の話を遮らない",d:"最後まで聞くだけで信頼される"},
+     {lv:11,t:"オウム返しをする",d:"バックトラッキングで共感を返す"},
+     {lv:14,t:"オープンな質問をする",d:"「どう?」「なぜ?」で会話が広がる"},
+     {lv:18,t:"相手を具体的に褒める",d:"小さな変化に気づいて言葉にする"},
+     {lv:22,t:"共通点を探す",d:"類似性の法則で親近感が生まれる"},
+     {lv:27,t:"自分の話も少し開示する",d:"一方通行にせず自己開示を返す"},
+     {lv:33,t:"会う頻度を習慣化する",d:"縁は接触回数。月◯回会うと決める"},
+     {lv:40,t:"会食・ゴルフ・現場に出る",d:"場に出て縁を作る。まず顔を出す"},
+     {lv:48,t:"相手の相談に乗る",d:"与える人のもとに信頼が集まる"},
+     {lv:56,t:"弱さ・失敗を見せる",d:"適度な自己開示が親密さを生む"},
+     {lv:64,t:"人を誰かに紹介する",d:"ハブになると縁が回り始める"},
+     {lv:72,t:"紹介が生まれ始める",d:"返報性の連鎖で人脈が広がる"},
+     {lv:82,t:"集まりを主催する",d:"幹事・主催で信頼の中心に立つ"},
+     {lv:90,t:"コミュニティの中心になる",d:"人が自然と集まってくる"},
+     {lv:100,t:"会いたい人に会える人脈",d:"紹介の紹介で望む相手とつながる"}],
+   presets:[{t:"店員・近所の人に話しかけた",p:1},{t:"知人・友達に連絡した",p:1},{t:"SNSで人と交流した",p:1},{t:"感謝・お礼を言葉で伝えた",p:1},{t:"誰かを遊び・食事に誘った",p:1},{t:"会食をした",p:1},{t:"友達と買い物に行った",p:1},{t:"誕生日プレゼントを贈った",p:1},{t:"集まり・イベントに参加した",p:1},{t:"久しぶりの人に連絡した",p:1},{t:"友達とライブ・イベントに行った",p:2},{t:"友達と旅行に行った",p:2}]},
+  {id:"new",name:"新しいスキル",short:"新体験",icon:"✦",color:"#7b61ff",
+   challenge:"今までやったことのないことをする。誰もやっていないことをする。金がなくてもできる行動をする。",
+   milestones:[
+     {lv:2,t:"未体験を1つ書き出す",d:"やったことないことリストを作る"},
+     {lv:4,t:"いつもと違う道を通る",d:"小さな変化で脳が活性化する"},
+     {lv:6,t:"入ったことない店に入る",d:"日常に新奇を混ぜてみる"},
+     {lv:9,t:"初めての食べ物を試す",d:"食わず嫌いを1つ崩す"},
+     {lv:12,t:"週1で新しいことをする",d:"新奇探索を習慣にする"},
+     {lv:16,t:"苦手分野に触れてみる",d:"拡散的好奇心で世界を広げる"},
+     {lv:20,t:"行ったことない場所へ行く",d:"環境を変えると発想も変わる"},
+     {lv:25,t:"未体験リストを消化する",d:"1つずつ潰していく"},
+     {lv:32,t:"自分から体験を探しに行く",d:"受け身をやめ狩りに行く姿勢へ"},
+     {lv:40,t:"異分野の人と話す",d:"越境で新しい視点を取り込む"},
+     {lv:48,t:"学んだことを実際に試す",d:"インプットを行動に変える"},
+     {lv:56,t:"金をかけず工夫で挑む",d:"制約が創造性を高める"},
+     {lv:65,t:"誰もやってない事を探す",d:"空白地帯を見つけに行く"},
+     {lv:75,t:"未踏の領域に踏み込む",d:"一番乗りで差別化する"},
+     {lv:85,t:"体験を掛け合わせる",d:"異質な経験の組合せが独自性になる"},
+     {lv:92,t:"新しい価値を発信する",d:"自分の体験を世に出す"},
+     {lv:100,t:"常に新しい価値を生む人",d:"新奇性が人格になり人が集まる"}],
+   presets:[{t:"やったことのないことをした",p:1},{t:"誰もやっていないことをした",p:2},{t:"金をかけずに行動した",p:1}]},
+  {id:"initiative",name:"自主性",short:"自主性",icon:"🚀",color:"#ff7a3d",
+   challenge:"自分から動いて何かをやる力。指示待ちをせず、自発的に始める・提案する。",
+   milestones:[
+     {lv:2,t:"「自分ならどうする?」を考える",d:"指示待ちの前に自分の答えを持つ"},
+     {lv:4,t:"気づいたことをメモする",d:"改善の種を書き留める"},
+     {lv:6,t:"わからない事を自分から聞く",d:"受け身で止まらず動く"},
+     {lv:8,t:"やるべき事を自分で書き出す",d:"タスクを待たず見つける"},
+     {lv:11,t:"小さな雑務を先に片付ける",d:"気づいた人がやる姿勢"},
+     {lv:14,t:"意見を1つ言ってみる",d:"発言の回数が存在感を作る"},
+     {lv:18,t:"小さな提案をする",d:"却下前提でOK。数が信頼になる"},
+     {lv:22,t:"頼まれる前に動く",d:"プロアクティブ行動で先回り"},
+     {lv:28,t:"自分で判断して進める",d:"自己決定がやる気を生む"},
+     {lv:35,t:"改善案を叩き台で出す",d:"口だけでなく形にして示す"},
+     {lv:42,t:"新しいやり方を試す",d:"現状維持を疑ってみる"},
+     {lv:50,t:"自分の役割を定義し直す",d:"与えられた枠を超える"},
+     {lv:60,t:"小さな企画を立ち上げる",d:"0→1を自分起点で作る"},
+     {lv:70,t:"周りを巻き込んで進める",d:"仲間を集めて動かす"},
+     {lv:82,t:"責任を引き受ける",d:"オーナーシップを持つ"},
+     {lv:92,t:"仕組み・チームを作る",d:"自分がいなくても回る形に"},
+     {lv:100,t:"常に自分起点で動く人",d:"状況を自分で作り出す"}],
+   presets:[{t:"自分から提案・企画した",p:2},{t:"頼まれる前に動いた",p:1},{t:"自分で決めて始めた",p:1}]},
+  {id:"action",name:"行動力",short:"行動力",icon:"⚡",color:"#ff5a6a",
+   challenge:"すぐ動く力。考える前に足を出す。「あとで」をなくす。",
+   milestones:[
+     {lv:2,t:"やることを紙に書く",d:"見える化で動きやすくなる"},
+     {lv:4,t:"5秒数えて動き出す",d:"5秒ルール。迷う前に体を動かす"},
+     {lv:6,t:"迷ったらまず小さく動く",d:"最初の一歩を軽くする"},
+     {lv:8,t:"2分で済むことは即やる",d:"2分ルールで溜めない"},
+     {lv:11,t:"朝イチにやる事を1つ決める",d:"一日の初速をつける"},
+     {lv:14,t:"「あとで」を言わない",d:"その場で5分だけ着手する"},
+     {lv:18,t:"if-thenで先に決める",d:"「Xしたら→Yする」を設定"},
+     {lv:22,t:"面倒を先に片付ける",d:"重い仕事を朝に(Eat the frog)"},
+     {lv:28,t:"手間を20秒減らす",d:"始めるハードルを物理的に下げる"},
+     {lv:35,t:"やらない事を決める",d:"断る力で行動量を確保する"},
+     {lv:42,t:"締切を自分で設定する",d:"期限が行動を生む"},
+     {lv:50,t:"即断即決を練習する",d:"やり直せる決定は速く"},
+     {lv:60,t:"走りながら考える",d:"完璧より着手。動いて直す"},
+     {lv:70,t:"タスクを細かく分ける",d:"一歩を小さくして動く"},
+     {lv:82,t:"行動量を記録する",d:"数を可視化して増やす"},
+     {lv:92,t:"習慣として仕組み化する",d:"意志に頼らない仕掛けを作る"},
+     {lv:100,t:"圧倒的な行動量",d:"人の何倍も試行する"}],
+   presets:[{t:"思い立ってすぐ行動した",p:1},{t:"面倒なことを先に片付けた",p:1},{t:"迷わず一歩踏み出した",p:1}]},
+  {id:"challenge",name:"チャレンジ",short:"挑戦",icon:"★",color:"#17c964",
+   challenge:"リスクを取って挑む力。失敗を恐れない。快適圏の外に出る。",
+   milestones:[
+     {lv:2,t:"避けてる事を書き出す",d:"挑戦対象を可視化する"},
+     {lv:4,t:"少し怖いことを1つやる",d:"快適圏の端に立つ練習"},
+     {lv:6,t:"人前で発言する",d:"小さな勇気の練習"},
+     {lv:8,t:"やりたい事に手を挙げる",d:"機会に自分から乗る"},
+     {lv:11,t:"やった事ない役割を引き受ける",d:"未経験に飛び込む"},
+     {lv:14,t:"毎週1つ小さな挑戦",d:"成功体験で自己効力感を育てる"},
+     {lv:18,t:"失敗を記録し振り返る",d:"失敗は学習データ"},
+     {lv:22,t:"「できない」を「まだ」に変える",d:"成長マインドセットで捉える"},
+     {lv:28,t:"恐怖に自分から飛び込む",d:"逃げるほど恐怖は育つ"},
+     {lv:35,t:"断られる経験をする",d:"拒絶チャレンジでNOに慣れる"},
+     {lv:42,t:"快適圏の外に定期的に出る",d:"挑戦を習慣化する"},
+     {lv:50,t:"最悪を想定して備える",d:"プレモータムでリスク管理"},
+     {lv:60,t:"計算したリスクを取る",d:"飲めるなら賭ける"},
+     {lv:70,t:"大きな勝負に出る",d:"取り返せる範囲で大胆に"},
+     {lv:82,t:"挑戦を人前で宣言する",d:"公言で退路を断つ"},
+     {lv:92,t:"失敗しても立ち上がる",d:"回復力が挑戦を支える"},
+     {lv:100,t:"挑戦が日常になる",d:"快適圏を出続ける"}],
+   presets:[{t:"リスクを取って挑戦した",p:2},{t:"失敗を恐れず動いた",p:1},{t:"快適圏の外に出た",p:1}]},
+  {id:"love",name:"恋愛",short:"恋愛",icon:"♥",color:"#ff4f9a",
+   challenge:"好きな人と付き合うスキル。自分から動き、想いを伝える。",
+   milestones:[
+     {lv:2,t:"気になる人を1人決める",d:"対象が定まると行動が具体化する"},
+     {lv:4,t:"自分から話しかける",d:"好意は待ちでは生まれない。まず声をかける"},
+     {lv:6,t:"相手の名前を呼ぶ",d:"ネームコーリングで距離が縮む"},
+     {lv:9,t:"笑顔で接する",d:"笑顔が安心と好印象を作る"},
+     {lv:12,t:"会う・連絡の頻度を上げる",d:"単純接触効果で好感が育つ"},
+     {lv:15,t:"目を見て話す",d:"アイコンタクトは好意のサイン"},
+     {lv:18,t:"話を最後まで聞く",d:"聞き上手はモテる。遮らない"},
+     {lv:22,t:"小さな変化に気づき褒める",d:"髪型・服の変化を言葉にする"},
+     {lv:27,t:"共通点を見つける",d:"類似性の法則で惹かれ合う"},
+     {lv:32,t:"自分の本音を少し話す",d:"自己開示の返報性で相手も開く"},
+     {lv:38,t:"相手の話を深掘りする",d:"「もっと聞きたい」姿勢で特別感"},
+     {lv:45,t:"二人で話す時間を作る",d:"1対1の状況を自然に作る"},
+     {lv:52,t:"ドキドキを一緒に体験",d:"吊り橋効果で好意に転じやすい"},
+     {lv:60,t:"食事・お茶に誘う",d:"小さなYESを積み重ねる"},
+     {lv:68,t:"デートに誘う",d:"段階を踏んで二人の時間へ"},
+     {lv:75,t:"特別感を伝える",d:"「あなただから」を言葉に(ゲインロス効果)"},
+     {lv:82,t:"想いを言葉で伝える",d:"曖昧にせず好意をはっきり示す"},
+     {lv:90,t:"信頼を積み重ねる",d:"一貫した誠実さが絆になる"},
+     {lv:100,t:"好きな人と結ばれる",d:"選び合える関係を築けている"}],
+   presets:[{t:"好きな人にアプローチした",p:1},{t:"デートした",p:2},{t:"告白した",p:5}]},
+];
+const SK=id=>SKILLS.find(s=>s.id===id);
+const CAP=100, MAXTOTAL=SKILLS.length*CAP;
+
+function incomeToLevel(man){man=Math.max(0,man||0);
+  if(man<=100)return Math.round(man/100*10);
+  if(man<=500)return Math.round(10+(man-100)/400*20);
+  if(man<=1000)return Math.round(30+(man-500)/500*70);return 100;}
+
+const RANKS=[
+  {min:0,  g:"ブロンズ",     c:"#b5732e", t:"はじまりの一歩"},
+  {min:40, g:"シルバー",     c:"#7c8794", t:"習慣がつき始めた"},
+  {min:90, g:"ゴールド",     c:"#d1971a", t:"努力が形になってきた"},
+  {min:150,g:"サファイア",   c:"#2f6fed", t:"確かな手応え"},
+  {min:220,g:"ルビー",       c:"#d61a5f", t:"周りに差をつける"},
+  {min:300,g:"エメラルド",   c:"#1f9e6b", t:"一目置かれる存在"},
+  {min:390,g:"アメジスト",   c:"#8e44c9", t:"抜きん出た実力者"},
+  {min:480,g:"パール",       c:"#8b9bb0", t:"風格が出てきた"},
+  {min:580,g:"オブシディアン",c:"#2d3340", t:"頂点が見えてきた"},
+  {min:660,g:"ダイヤモンド", c:"#2ab7d1", t:"頂点に立つ者"}];
+const rankFor=t=>{let r=RANKS[0];for(const x of RANKS)if(t>=x.min)r=x;return r;};
+const nextRank=t=>{for(const x of RANKS)if(t<x.min)return x;return null;};
+
+/* ================= 状態 ================= */
+const KEY="life-status-v2";
+let state=load(), viewKey, detailSkill=null, periodMode="month", ringMode="total";
+
+function defaultState(){return{name:"プレイヤー",log:[],goals:{}};}
+function load(){
+  try{const v2=JSON.parse(localStorage.getItem(KEY));if(v2&&Array.isArray(v2.log))return normalize(v2);}catch(e){}
+  try{const v1=JSON.parse(localStorage.getItem("life-status-v1"));if(v1)return migrate(v1);}catch(e){}
+  return defaultState();
+}
+function normalize(s){s.name=s.name||"プレイヤー";s.goals=s.goals||{};s.log.forEach(e=>{if(!e.id)e.id=uid();});return s;}
+function migrate(v1){
+  const log=[];let earliest=Date.now();
+  (v1.log||[]).forEach(e=>{if(!e||e.skill==="business")return;const ts=e.ts||Date.now();if(ts<earliest)earliest=ts;
+    log.push({id:uid(),skill:e.skill,text:e.text||"記録",pts:e.pts||0,ts});});
+  SKILLS.forEach(s=>{if(s.type==="income")return;const lv=(v1.levels&&v1.levels[s.id])||0;
+    const have=log.filter(e=>e.skill===s.id).reduce((a,e)=>a+e.pts,0);
+    if(lv>have)log.push({id:uid(),skill:s.id,text:"これまでの積み上げ",pts:lv-have,ts:earliest-1000});});
+  if(v1.income>0)log.push({id:uid(),skill:"business",text:`月収 ${v1.income}万 を登録`,ts:earliest,income:v1.income});
+  return{name:v1.name||"プレイヤー",log,goals:{}};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* ================= 日付・期間 ================= */
+const pad=n=>String(n).padStart(2,"0");
+const DAY=86400000;
+function dayKey(ts){const d=new Date(ts);return`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;}
+function mKey(ts){const d=new Date(ts);return`${d.getFullYear()}${pad(d.getMonth()+1)}`;}
+function mLabelF(mk){return`${mk.slice(0,4)}/${mk.slice(4,6)}`;}
+function monthEnd(mk){const y=+mk.slice(0,4),m=+mk.slice(4,6);return new Date(y,m,1).getTime()-1;}
+function monthStart(mk){const y=+mk.slice(0,4),m=+mk.slice(4,6);return new Date(y,m-1,1).getTime();}
+function shiftMonth(mk,d){const y=+mk.slice(0,4),m=+mk.slice(4,6)-1;const nd=new Date(y,m+d,1);return`${nd.getFullYear()}${pad(nd.getMonth()+1)}`;}
+function wKey(ts){const d=new Date(ts);d.setHours(12,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return String(d.getTime());}
+function wLabelF(wk){const s=new Date(+wk),e=new Date(+wk+6*DAY);return`${s.getMonth()+1}/${s.getDate()}〜${e.getMonth()+1}/${e.getDate()}`;}
+function wTick(wk){const s=new Date(+wk);return`${s.getMonth()+1}/${s.getDate()}`;}
+
+const PERIODS={
+  month:{name:"月",key:mKey,label:mLabelF,tick:mk=>mLabelF(mk).slice(2),start:monthStart,end:monthEnd,shift:shiftMonth},
+  week:{name:"週",key:wKey,label:wLabelF,tick:wTick,start:wk=>+wk,end:wk=>+wk+7*DAY-1,shift:(wk,d)=>String(+wk+d*7*DAY)},
+};
+const P=()=>PERIODS[periodMode];
+
+function fmtTime(ts){const d=new Date(ts);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
+function todayISO(){const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+
+/* ================= 導出 ================= */
+function bizIncomeAt(ts){let inc=0,best=-1;for(const e of state.log)if(e.skill==="business"&&e.income!=null&&e.ts<=ts&&e.ts>best){best=e.ts;inc=e.income;}return inc;}
+function currentIncome(){return bizIncomeAt(Date.now());}
+function levelAt(id,ts){
+  if(id==="business")return incomeToLevel(bizIncomeAt(ts));
+  let s=0;for(const e of state.log)if(e.skill===id&&e.ts<=ts)s+=e.pts;return Math.min(CAP,s);}
+const levelOf=id=>levelAt(id,Date.now());
+const totalLevel=()=>SKILLS.reduce((a,s)=>a+levelOf(s.id),0);
+function gainInRange(id,from,to){
+  if(id==="business")return Math.max(0,incomeToLevel(bizIncomeAt(to))-incomeToLevel(bizIncomeAt(from-1)));
+  let s=0;for(const e of state.log)if(e.skill===id&&e.ts>=from&&e.ts<=to)s+=e.pts;return s;}
+const periodGain=(id,key)=>gainInRange(id,P().start(key),P().end(key));
+const totalPeriodGain=key=>SKILLS.reduce((a,s)=>a+periodGain(s.id,key),0);
+function todayRange(){const d=new Date();d.setHours(0,0,0,0);return[d.getTime(),d.getTime()+DAY-1];}
+const todayGain=id=>{const[a,b]=todayRange();return gainInRange(id,a,b);};
+const totalTodayGain=()=>SKILLS.reduce((a,s)=>a+todayGain(s.id),0);
+
+function allKeys(){
+  const p=P(),nowK=p.key(Date.now());let earliest=nowK;
+  for(const e of state.log){const k=p.key(e.ts);if(p.start(k)<p.start(earliest))earliest=k;}
+  const out=[];let cur=earliest,g=0;
+  while(p.start(cur)<=p.start(nowK)&&g++<800){out.push(cur);cur=p.shift(cur,1);}
+  if(!out.length)out.push(nowK);return out;}
+
+/* streak（連続記録日数） */
+function streak(){
+  const days=new Set(state.log.map(e=>dayKey(e.ts)));
+  let d=new Date();d.setHours(12,0,0,0);
+  if(!days.has(dayKey(d.getTime())))d.setDate(d.getDate()-1);
+  let s=0,g=0;while(days.has(dayKey(d.getTime()))&&g++<4000){s++;d.setDate(d.getDate()-1);}return s;}
+
+/* goals（今月の目標成長量） */
+const goalOf=id=>(state.goals&&state.goals[id])||0;
+const curMonth=()=>mKey(Date.now());
+const goalGain=id=>gainInRange(id,monthStart(curMonth()),monthEnd(curMonth()));
+const sumGoals=()=>SKILLS.reduce((a,s)=>a+goalOf(s.id),0);
+
+/* ================= SVG ================= */
+function ring(pct,color,{size=112,stroke=11,grad=null,track="var(--ring-track)"}={}){
+  const r=(size-stroke)/2,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(pct,1)));
+  const gid="g"+Math.random().toString(36).slice(2,7);
+  const sa=grad?`url(#${gid})`:color;
+  const def=grad?`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset="1" stop-color="${grad[1]}"/></linearGradient></defs>`:"";
+  return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${def}
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${sa}" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"
+      style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/></svg>`;}
+function barChart(data,{h=110,color="var(--accent)"}={}){
+  const max=Math.max(1,...data.map(d=>d.value));
+  const bw=Math.max(26,Math.min(46,Math.floor(300/Math.max(data.length,1))));
+  const gap=10,W=data.length*(bw+gap)+gap,plot=h-26;let bars="";
+  data.forEach((d,i)=>{
+    const bh=Math.max(d.value>0?4:0,d.value/max*plot),x=gap+i*(bw+gap),y=plot-bh+4;
+    const cur=d.cur?`stroke="${color}" stroke-width="2"`:"";
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${d.value>0?color:'var(--ring-track)'}" opacity="${d.value>0?(d.cur?1:.55):1}" ${cur}/>`;
+    if(d.value>0)bars+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="10" font-family="Poppins" font-weight="700" fill="var(--muted)">${d.value}</text>`;
+    bars+=`<text x="${x+bw/2}" y="${h-2}" text-anchor="middle" font-size="9.5" fill="var(--muted2)">${d.label}</text>`;});
+  return`<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" style="min-width:100%">${bars}</svg>`;}
+
+/* ================= 描画 ================= */
+function render(){renderHeader();renderHero();renderGrid();renderTrend();renderLog();}
+
+function renderHeader(){
+  $$("#periodTabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===periodMode));
+  const keys=allKeys();
+  if(!viewKey||!keys.includes(viewKey))viewKey=keys[keys.length-1];
+  $("#mLabel").innerHTML=`${P().label(viewKey)}<small>この${P().name}の記録</small>`;
+  $("#prevM").disabled=keys.indexOf(viewKey)<=0;
+  $("#nextM").disabled=keys.indexOf(viewKey)>=keys.length-1;
+}
+
+function renderHero(){
+  const total=totalLevel(),r=rankFor(total),nr=nextRank(total),st=streak();
+  let prog=100,ptxt="最高リーグ到達";
+  if(nr){const span=nr.min-r.min;prog=Math.min((total-r.min)/span*100,100);ptxt=`${nr.g}まで あと ${nr.min-total}`;}
+  let big,lbl,fill,grad;
+  if(ringMode==="today"){const g=totalTodayGain();big=g;lbl="今日の活動";fill=Math.min(1,g/10);grad=["#ff9f0a","#ff7a3d"];}
+  else if(ringMode==="period"){const g=totalPeriodGain(viewKey);big=g;lbl=`${periodMode==="week"?"今週":"今月"}の活動`;fill=Math.min(1,g/(sumGoals()||30));grad=["#17c964","#12b6e8"];}
+  else{big=total;lbl="TOTAL Lv";fill=prog/100;grad=["var(--accent)","var(--accent2)"];}
+  const pGain=totalPeriodGain(viewKey);
+  $("#hero").innerHTML=`
+    <div class="ringwrap" id="heroRing" style="cursor:pointer" title="タップで表示を切替（総合／${periodMode==='week'?'今週':'今月'}／今日）">
+      ${ring(fill,"",{size:118,stroke:12,grad})}
+      <div class="ringcenter"><div class="big num">${big}</div><div class="lbl">${lbl}<br>${ringMode==='total'?'':'▸ タップで戻す'}</div></div></div>
+    <div class="hero-info">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="hero-rank" style="background:${r.c}"><span class="g">${r.g}</span>リーグ</div>
+        ${st>0?`<div class="streak">🔥 ${st}日連続</div>`:``}
+      </div>
+      <div class="hero-title">${escapeHtml(state.name)}・${r.t}</div>
+      <div class="hero-sub">7スキル合計 ${total} / ${MAXTOTAL}</div>
+      <div class="hero-prog"><div class="t"><span>次のリーグまで</span><span>${ptxt}</span></div>
+        <div class="track"><i style="width:${prog}%"></i></div></div>
+      ${pGain>0?`<div class="hero-chip">▲ ${P().label(viewKey)} に +${pGain}</div>`:``}
+    </div>`;
+  $("#heroRing").onclick=()=>{ringMode=ringMode==="total"?"period":ringMode==="period"?"today":"total";renderHero();};
+}
+
+function renderGrid(){
+  $("#grid").innerHTML=SKILLS.map(s=>{
+    const lv=levelOf(s.id),gain=periodGain(s.id,viewKey),goal=goalOf(s.id),gg=goalGain(s.id);
+    const goalRow=goal>0?`<div class="sc-goal ${gg>=goal?'done':''}">🎯 今月 <b style="font-family:Poppins">${Math.min(gg,goal)}/${goal}</b>${gg>=goal?' 達成!':''}</div>`:``;
+    return`<div class="skill-card" data-skill="${s.id}">
+      <div class="sc-top"><div class="sc-ic" style="background:${s.color}">${s.icon}</div>
+        <div class="sc-gain ${gain>0?'up':'zero'}">${gain>0?'+'+gain:'—'}</div></div>
+      <div class="sc-name">${s.short}</div>
+      <div class="sc-bottom"><div class="sc-lv"><span class="n" style="color:${s.color}">${lv}</span><span class="u">Lv</span></div></div>
+      <div class="sc-bar"><i style="width:${lv}%;background:${s.color}"></i></div>${goalRow}
+    </div>`;}).join("");
+  $$(".skill-card").forEach(c=>c.onclick=()=>openDetail(c.dataset.skill));
+}
+
+function renderTrend(){
+  const keys=allKeys().slice(-8);
+  const data=keys.map(k=>({label:P().tick(k),value:totalPeriodGain(k),cur:k===viewKey}));
+  $("#trend").innerHTML=`
+    <div class="trend-head">
+      <div><div class="big num">${totalLevel()}<small> / ${MAXTOTAL} Lv</small></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${periodMode==="week"?"週":"月"}ごとの成長量</div></div>
+      <div class="cap">直近 ${keys.length}${P().name}<br>合計 +${data.reduce((a,d)=>a+d.value,0)}</div>
+    </div>
+    <div class="chartbox">${barChart(data,{color:"var(--accent)"})}</div>`;
+}
+
+function renderLog(){
+  $("#logMonthTag").textContent=P().label(viewKey);
+  const items=state.log.filter(e=>P().key(e.ts)===viewKey).sort((a,b)=>b.ts-a.ts);
+  if(!items.length){$("#logList").innerHTML=`<div class="empty">${P().label(viewKey)} の記録はまだありません。<br>下の「記録する」から経験を刻もう。</div>`;return;}
+  $("#logList").innerHTML=items.map(logRow).join("");bindDelete($("#logList"));
+}
+function logRow(e){
+  const s=SK(e.skill)||{color:"#888",short:"?",icon:"?"};
+  const pt=e.skill==="business"?`¥${e.income}万`:`+${e.pts}`;
+  return`<div class="log-item"><div class="log-dot" style="background:${s.color}">${s.icon}</div>
+    <div class="log-body"><div class="log-txt">${escapeHtml(e.text)}</div><div class="log-meta">${s.short} ・ ${fmtTime(e.ts)}</div></div>
+    <div class="log-pt" style="color:${s.color}">${pt}</div><button class="log-del" data-del="${e.id}" title="削除">✕</button></div>`;
+}
+function bindDelete(root){root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+  state.log=state.log.filter(e=>e.id!==b.dataset.del);save();render();if(detailSkill)openDetail(detailSkill,true);});}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ================= スキル詳細 ================= */
+function openDetail(id,keep){
+  detailSkill=id;const s=SK(id),lv=levelOf(id),gain=periodGain(id,viewKey);
+  const keys=allKeys().slice(-8);
+  const chart=id==="business"
+    ? keys.map(k=>({label:P().tick(k),value:incomeToLevel(bizIncomeAt(P().end(k))),cur:k===viewKey}))
+    : keys.map(k=>({label:P().tick(k),value:periodGain(id,k),cur:k===viewKey}));
+  const logs=state.log.filter(e=>e.skill===id).sort((a,b)=>b.ts-a.ts).slice(0,40);
+  const road=s.milestones.map(m=>{const done=lv>=m.lv;
+    return`<div class="ms ${done?'done':''}"><div class="mk-ic" style="${done?`background:${s.color}`:''}">${done?'✓':''}</div>
+      <div class="mk-lv" style="${done?`color:${s.color}`:''}">Lv${m.lv}</div>
+      <div class="mk-body"><div class="mk-tx">${m.t}</div>${m.d?`<div class="mk-d">${escapeHtml(m.d)}</div>`:''}</div></div>`;}).join("");
+
+  // 経験を積む
+  let action;
+  if(id==="business"){
+    action=`<div class="income"><label>月収</label>
+      <input type="text" id="dIncome" class="num" value="${currentIncome()||''}" placeholder="0" inputmode="numeric">
+      <span class="unit">万円/月</span><button class="set" id="dIncomeSet">反映</button></div>
+      <p style="font-size:11px;color:var(--muted2);margin:8px 2px 0">現在 Lv${lv}（月収 ${currentIncome()||0}万）。</p>`;
+  }else{
+    action=`<div class="quick-chips">${s.presets.map((p,i)=>`<button class="qchip" data-qp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("")}
+      <button class="qchip custom" id="dCustom">＋ 自由記録</button></div>`;
+  }
+
+  // 目標
+  const goal=goalOf(id),gg=goalGain(id),gpct=goal>0?Math.min(gg/goal*100,100):0;
+  const goalBlock=`<div class="block-t">今月の目標</div>
+    <div class="card goalcard">
+      <div class="gt"><div class="lbl">今月の目標成長量（+Lv）</div>
+        <div class="stepper" style="max-width:150px"><button type="button" id="gMinus">−</button>
+          <input id="gInput" class="num" value="${goal}" inputmode="numeric"><button type="button" id="gPlus">＋</button></div></div>
+      ${goal>0?`<div class="goalprog"><div class="pt"><span>今月の達成</span><span><b>${gg}</b> / ${goal} ${gg>=goal?'🎉':''}</span></div>
+        <div class="track"><i style="width:${gpct}%;background:${gg>=goal?'var(--good)':s.color}"></i></div></div>`
+       :`<div class="goaloff">「＋」で今月の目標を決めると達成率が表示されます。0 で目標オフ。</div>`}
+    </div>`;
+
+  // ビジネス：過去の月収の後入力
+  let backfill="";
+  if(id==="business"){
+    let mk=curMonth();const rows=[];for(let i=0;i<6;i++){rows.push(mk);mk=shiftMonth(mk,-1);}
+    backfill=`<div class="block-t">過去の月収を入力</div>
+      <div class="card" style="padding:12px 14px">
+        ${rows.map(k=>`<div class="bfrow"><span class="m">${mLabelF(k)}</span>
+          <input class="num" data-bf="${k}" value="${bizIncomeAt(monthEnd(k))||''}" placeholder="0" inputmode="numeric"><span class="u">万</span></div>`).join("")}
+        <button class="savebtn" id="bfSave">まとめて保存</button>
+        <p style="font-size:11px;color:var(--muted2);margin:10px 2px 0">各月の月末時点の月収として登録されます。空欄はスキップ。</p></div>`;
+  }
+
+  $("#detailBody").innerHTML=`
+    <div class="sheet-h" style="margin-bottom:2px"><div></div><button class="closex" id="dClose">✕</button></div>
+    <div class="dh"><div class="ringwrap">${ring(lv/100,s.color,{size:96,stroke:10})}
+        <div class="ringcenter"><div class="big" style="color:${s.color}">${lv}</div><div class="u">Lv</div></div></div>
+      <div class="dh-info"><h3>${s.name}</h3><div class="cha">${s.challenge}</div>
+        <span class="dh-gain" style="color:${gain>0?'var(--good)':'var(--muted2)'};background:${gain>0?'color-mix(in srgb,var(--good) 13%,transparent)':'var(--card2)'}">${P().label(viewKey)} ${gain>0?'+'+gain:'±0'}</span></div></div>
+    <div class="block-t">経験を積む</div>${action}
+    ${goalBlock}
+    <div class="block-t">${id==="business"?"月収レベルの推移":`${periodMode==="week"?"週":"月"}ごとの成長`}</div>
+    <div class="card trend"><div class="chartbox">${barChart(chart,{color:s.color})}</div></div>
+    ${backfill}
+    <div class="block-t">レベルロードマップ</div><div class="roadmap">${road}</div>
+    <div class="block-t">このスキルの記録（${logs.length}）</div>
+    <div class="card log-list">${logs.length?logs.map(logRow).join(""):'<div class="empty">まだ記録がありません</div>'}</div>`;
+
+  $("#dClose").onclick=closeDetail;bindDelete($("#detailBody"));
+  // goal stepper
+  const gset=v=>{state.goals[id]=Math.max(0,Math.min(50,v|0));save();render();openDetail(id,true);};
+  $("#gMinus").onclick=()=>gset((+$("#gInput").value||0)-1);
+  $("#gPlus").onclick=()=>gset((+$("#gInput").value||0)+1);
+  $("#gInput").onchange=()=>gset(+$("#gInput").value||0);
+  if(id==="business"){
+    const apply=()=>{const v=parseInt(($("#dIncome").value||"").replace(/[^\d]/g,""),10)||0;addIncome(v,Date.now());};
+    $("#dIncomeSet").onclick=apply;$("#dIncome").onkeydown=e=>{if(e.key==="Enter")apply();};
+    $("#bfSave").onclick=()=>{
+      let n=0;$$("#detailBody [data-bf]").forEach(inp=>{
+        const k=inp.dataset.bf,raw=inp.value.trim();if(raw==="")return;
+        const man=parseInt(raw.replace(/[^\d]/g,""),10);if(isNaN(man))return;
+        if(man===bizIncomeAt(monthEnd(k)))return;
+        const y=+k.slice(0,4),m=+k.slice(4,6);
+        state.log.push({id:uid(),skill:"business",text:`月収 ${man}万 を登録`,ts:new Date(y,m-1,15,12).getTime(),income:man});n++;});
+      if(n){save();render();openDetail(id,true);toast(s,0,0,0,`${n}ヶ月分の月収を保存`);}
+    };
+  }else{
+    $$("#detailBody [data-qp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.qp];addExp(id,p.t,p.p,Date.now());});
+    $("#dCustom").onclick=()=>{closeDetail();openRecord(id);};
+  }
+  if(!keep){$("#scrimD").classList.add("on");$("#sheetD").classList.add("on");}
+}
+function closeDetail(){$("#scrimD").classList.remove("on");$("#sheetD").classList.remove("on");detailSkill=null;}
+$("#scrimD").onclick=closeDetail;
+
+/* ================= 記録アクション ================= */
+function addExp(id,text,pts,ts){
+  const s=SK(id),before=levelOf(id);
+  state.log.push({id:uid(),skill:id,text,pts,ts});save();
+  const after=levelOf(id);
+  if(P().key(ts)!==viewKey&&allKeys().includes(P().key(ts)))viewKey=P().key(ts);
+  render();if(detailSkill)openDetail(detailSkill,true);toast(s,before,after,pts);}
+function addIncome(man,ts){
+  const s=SK("business"),before=levelOf("business");
+  state.log.push({id:uid(),skill:"business",text:`月収 ${man}万 を登録`,ts,income:man});save();
+  const after=levelOf("business");
+  if(P().key(ts)!==viewKey&&allKeys().includes(P().key(ts)))viewKey=P().key(ts);
+  render();if(detailSkill)openDetail(detailSkill,true);toast(s,before,after,after-before,`月収 ${man}万 を記録`);}
+function toast(s,before,after,pts,customMsg){
+  const up=after>before,el=document.createElement("div");el.className="toast";
+  el.innerHTML=`<div class="tic" style="background:${s.color}">${up?'▲':'✓'}</div>
+    <div><div class="tt">${s.short}${pts?` ・ +${pts}`:''}</div>
+    <div class="tv">${up?`Lv ${before} → <b style="color:${s.color}">${after}</b> にアップ!`:(customMsg||'記録しました')}</div></div>`;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>{el.style.transition="opacity .4s,transform .4s";el.style.opacity="0";el.style.transform="translateY(10px)";setTimeout(()=>el.remove(),400);},2600);}
+
+/* ================= 記録シート ================= */
+let recSkill="comm";
+function openRecord(preferId){
+  if(preferId)recSkill=preferId;
+  $("#rDate").value=todayISO();
+  $("#rSeg").innerHTML=SKILLS.map(s=>`<div class="seg" data-seg="${s.id}"><span class="d" style="background:${s.color}"></span>${s.short}</div>`).join("");
+  $$("#rSeg .seg").forEach(el=>el.onclick=()=>{recSkill=el.dataset.seg;syncRecSkill();});
+  $("#rText").value="";$("#rPts").value="1";$("#rIncome").value=currentIncome()||"";
+  syncRecSkill();$("#scrimR").classList.add("on");$("#sheetR").classList.add("on");}
+function syncRecSkill(){
+  $$("#rSeg .seg").forEach(el=>{const s=SK(el.dataset.seg),on=el.dataset.seg===recSkill;
+    el.classList.toggle("on",on);el.style.boxShadow=on?`0 0 0 2px ${s.color} inset`:"";el.style.borderColor=on?"transparent":"";});
+  const biz=recSkill==="business";
+  $("#rBiz").style.display=biz?"block":"none";$("#rNonBiz").style.display=biz?"none":"block";
+  if(!biz){const s=SK(recSkill);
+    $("#rPresets").innerHTML=s.presets.map((p,i)=>`<button class="qchip" data-rp="${i}">${p.t}<span class="pt" style="color:${s.color}">+${p.p}</span></button>`).join("");
+    $$("#rPresets [data-rp]").forEach(b=>b.onclick=()=>{const p=s.presets[+b.dataset.rp];$("#rText").value=p.t;$("#rPts").value=p.p;});}
+}
+function dateTs(){const v=$("#rDate").value;if(!v)return Date.now();const[y,m,d]=v.split("-").map(Number);const now=new Date();return new Date(y,m-1,d,now.getHours(),now.getMinutes()).getTime();}
+function closeRecord(){$("#scrimR").classList.remove("on");$("#sheetR").classList.remove("on");}
+$("#recordBtn").onclick=()=>openRecord();
+$("#rClose").onclick=closeRecord;$("#rCancel").onclick=closeRecord;$("#scrimR").onclick=e=>{if(e.target===$("#scrimR"))closeRecord();};
+$("#rMinus").onclick=()=>{let v=+$("#rPts").value||1;$("#rPts").value=Math.max(1,v-1);};
+$("#rPlus").onclick=()=>{let v=+$("#rPts").value||1;$("#rPts").value=Math.min(20,v+1);};
+$("#rSave").onclick=()=>{
+  const ts=dateTs();
+  if(recSkill==="business"){const man=parseInt(($("#rIncome").value||"").replace(/[^\d]/g,""),10);if(isNaN(man)){$("#rIncome").focus();return;}addIncome(man,ts);closeRecord();return;}
+  const text=$("#rText").value.trim();if(!text){$("#rText").focus();return;}
+  const pts=Math.max(1,Math.min(20,parseInt($("#rPts").value,10)||1));
+  addExp(recSkill,text,pts,ts);closeRecord();};
+
+/* ================= メニュー ================= */
+function openMenu(){$("#mName").value=state.name;$("#scrimM").classList.add("on");$("#sheetM").classList.add("on");}
+function closeMenu(){$("#scrimM").classList.remove("on");$("#sheetM").classList.remove("on");}
+$("#menuBtn").onclick=openMenu;$("#mClose").onclick=closeMenu;$("#scrimM").onclick=e=>{if(e.target===$("#scrimM"))closeMenu();};
+$("#mName").onchange=e=>{state.name=e.target.value.trim()||"プレイヤー";save();render();};
+$("#resetBtn").onclick=()=>{if(confirm("すべての記録を消去して最初からやり直しますか？（取り消せません）")){state=defaultState();save();closeMenu();render();}};
+$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`life-status_${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href);};
+$("#importBtn").onclick=()=>$("#importFile").click();
+$("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!Array.isArray(s.log))throw 0;state=normalize(s);save();closeMenu();render();}catch(err){alert("読み込めませんでした。");}};
+  rd.readAsText(f);e.target.value="";};
+
+/* ================= ステータスカード（＋機能） ================= */
+const ROLES={
+  business:{t:"孤高のストラテジスト",d:"価値を生み出し、稼ぐ力で道を切り拓く実力者。数字で結果を示す。"},
+  comm:{t:"信頼を束ねる司令塔",d:"人との縁を大切にし、周囲を惹きつけて味方に変えるムードメーカー。"},
+  new:{t:"未知を拓く開拓者",d:"誰もやっていないことに踏み込み、新しい価値を生み出す冒険家。"},
+  initiative:{t:"先手を打つ先駆者",d:"指示を待たず、自ら動いて状況を作り出していく主導者。"},
+  action:{t:"疾風のアタッカー",d:"考えるより先に動く、圧倒的な行動量で駆け抜ける実行者。"},
+  challenge:{t:"不屈のチャレンジャー",d:"リスクを恐れず、快適圏の外へ出続ける挑戦者。"},
+  love:{t:"心を通わすカリスマ",d:"人の心に寄り添い、深い信頼と好意を築く魅力の持ち主。"},
+};
+function statusAvatar(color,initial){
+  const gid="pg"+Math.random().toString(36).slice(2,6);
+  return`<svg viewBox="0 0 120 128" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(255,255,255,.30)"/><stop offset="1" stop-color="rgba(0,0,0,.30)"/></linearGradient></defs>
+    <rect width="120" height="128" fill="${color}"/>
+    <rect width="120" height="128" fill="url(#${gid})"/>
+    <circle cx="60" cy="50" r="23" fill="rgba(255,255,255,.94)"/>
+    <path d="M18 128 C18 96 36 80 60 80 C84 80 102 96 102 128 Z" fill="rgba(255,255,255,.94)"/>
+    <text x="60" y="120" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="15" fill="${color}">${escapeHtml(initial)}</text>
+  </svg>`;
+}
+function statusRadar(){
+  const N=SKILLS.length,size=300,cx=150,cy=148,R=86;
+  const ang=i=>(-90+i*360/N)*Math.PI/180;
+  let grid="",spokes="",dpts="",dots="",labels="";
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const p=SKILLS.map((s,i)=>`${(cx+Math.cos(ang(i))*R*f).toFixed(1)},${(cy+Math.sin(ang(i))*R*f).toFixed(1)}`).join(" ");
+    grid+=`<polygon points="${p}" fill="none" stroke="var(--line2)" stroke-width="1"/>`;});
+  SKILLS.forEach((s,i)=>{
+    const ex=cx+Math.cos(ang(i))*R,ey=cy+Math.sin(ang(i))*R;
+    spokes+=`<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--line2)" stroke-width="1"/>`;
+    const v=Math.max(0.02,levelOf(s.id)/100),px=cx+Math.cos(ang(i))*R*v,py=cy+Math.sin(ang(i))*R*v;
+    dpts+=`${px.toFixed(1)},${py.toFixed(1)} `;
+    dots+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="${s.color}" stroke="var(--card)" stroke-width="1.5"/>`;
+    const lx=cx+Math.cos(ang(i))*(R+22),ly=cy+Math.sin(ang(i))*(R+22);
+    const anc=Math.abs(lx-cx)<10?"middle":(lx>cx?"start":"end");
+    labels+=`<text x="${lx.toFixed(1)}" y="${(ly-1).toFixed(1)}" text-anchor="${anc}" font-size="10.5" font-weight="700" fill="var(--text)">${s.short}</text>
+      <text x="${lx.toFixed(1)}" y="${(ly+11).toFixed(1)}" text-anchor="${anc}" font-family="Poppins" font-size="11" font-weight="800" fill="${s.color}">${levelOf(s.id)}</text>`;});
+  return`<svg class="iz-radar" viewBox="0 0 ${size} ${size}" width="100%" style="max-width:320px;display:block;margin:2px auto 0" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="rdf" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="var(--accent)" stop-opacity=".5"/><stop offset="1" stop-color="var(--accent2)" stop-opacity=".22"/></radialGradient></defs>
+    ${grid}${spokes}
+    <polygon points="${dpts.trim()}" fill="url(#rdf)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    ${dots}${labels}</svg>`;
+}
+function openStatus(){
+  const total=totalLevel(),r=rankFor(total),nr=nextRank(total),st=streak();
+  const ranked=SKILLS.map(s=>({s,lv:levelOf(s.id)})).sort((a,b)=>b.lv-a.lv);
+  const top=ranked[0];
+  const role=(total===0||top.lv===0)
+    ? {t:"ルーキー",d:"物語はまだ始まったばかり。最初の経験を記録して、自分だけのカードを育てよう。"}
+    : ROLES[top.s.id];
+  const avg=Math.round(total/SKILLS.length);
+  const initial=(state.name||"P").trim().charAt(0)||"P";
+  const card=`<div class="izcard" style="--lc:${r.c}">
+    <div class="iz-top">
+      <div class="iz-portrait">${statusAvatar(r.c,initial)}</div>
+      <div class="iz-id">
+        <span class="iz-badge">${r.g} リーグ</span>
+        <div class="iz-name">${escapeHtml(state.name)}</div>
+        <span class="iz-type">${role.t}</span>
+        <div class="iz-lvrow">
+          <span class="iz-lv">Lv<span class="num">${total}</span></span>
+          <span class="iz-next">NEXT<b class="num">${nr?nr.min-total:"MAX"}</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="iz-desc">
+      <span class="role">${role.t}</span>
+      <span class="rtx">${role.d}</span>
+      <div class="rmeta"><span>合計 <b class="num">${total}</b></span><span>平均 <b class="num">${avg}</b></span>
+        <span>最強 ${top.lv>0?escapeHtml(top.s.short):"—"}</span>${st>0?`<span>🔥<b class="num">${st}</b>日</span>`:""}</div>
+    </div>
+  </div>
+  <div class="iz-panel">
+    <div class="iz-ptitle"><i></i><span>PARAMETERS</span><i></i></div>
+    ${statusRadar()}
+  </div>
+  <div class="iz-panel">
+    <div class="iz-ptitle"><i></i><span>SKILL RANKING</span><i></i></div>
+    <div class="iz-moves">${ranked.map((o,i)=>`
+      <div class="iz-move" style="--mc:${o.s.color}">
+        <span class="rk">${i+1}</span>
+        <span class="barwrap"><i style="width:${Math.max(o.lv,2)}%"></i>
+          <span class="lab"><span class="mi" style="background:${o.s.color}">${o.s.icon}</span>${o.s.short}</span></span>
+        <span class="pw">${o.lv}</span>
+      </div>`).join("")}</div>
+  </div>`;
+  $("#statusBody").innerHTML=card;
+  $("#scrimS").classList.add("on");$("#sheetS").classList.add("on");
+}
+function closeStatus(){$("#scrimS").classList.remove("on");$("#sheetS").classList.remove("on");}
+$("#statusBtn").onclick=openStatus;$("#sClose").onclick=closeStatus;
+$("#scrimS").onclick=e=>{if(e.target===$("#scrimS"))closeStatus();};
+
+/* ================= 期間・ナビ・テーマ ================= */
+$$("#periodTabs button").forEach(b=>b.onclick=()=>{periodMode=b.dataset.p;viewKey=null;render();});
+$("#prevM").onclick=()=>{const k=allKeys(),i=k.indexOf(viewKey);if(i>0){viewKey=k[i-1];render();}};
+$("#nextM").onclick=()=>{const k=allKeys(),i=k.indexOf(viewKey);if(i<k.length-1){viewKey=k[i+1];render();}};
+
+const THEME_KEY="life-status-theme";
+const applyTheme=t=>{if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");};
+applyTheme(localStorage.getItem(THEME_KEY));
+$("#themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme");
+  const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const next=cur?(cur==="dark"?"light":"dark"):(dark?"light":"dark");
+  applyTheme(next);localStorage.setItem(THEME_KEY,next);};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDetail();closeRecord();closeMenu();closeStatus();}});
+
+render();
+
+/* ================= PWA: Service Worker 登録 ================= */
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+</script>
+</body>
+</html>
