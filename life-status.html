@@ -250,6 +250,53 @@
   .toast .tv b{font-family:"Poppins"}
   @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 
+  /* ===== ステータスカード（イナズマ風・＋機能） ===== */
+  .izcard{position:relative;border-radius:22px;overflow:hidden;padding:16px;color:#fff;
+    background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 42%,#0b0e15));
+    box-shadow:var(--shadow-lg)}
+  .izcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(120deg,rgba(255,255,255,.18),transparent 42%),radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.14),transparent 60%)}
+  .iz-top{position:relative;display:flex;gap:14px;align-items:center}
+  .iz-portrait{width:98px;flex:none;border-radius:15px;overflow:hidden;background:rgba(0,0,0,.18);
+    border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  .iz-portrait svg{display:block}
+  .iz-id{flex:1;min-width:0}
+  .iz-badge{display:inline-block;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);
+    padding:3px 11px;border-radius:20px;font-family:"Poppins";font-weight:700;font-size:11px;letter-spacing:.02em}
+  .iz-name{font-size:20px;font-weight:800;margin:8px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.35);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iz-type{display:inline-block;background:linear-gradient(135deg,#ffdf7a,#f0a825);color:#5a3d00;
+    font-family:"Poppins";font-weight:800;font-size:11px;padding:3px 11px;border-radius:20px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+  .iz-lvrow{display:flex;align-items:flex-end;gap:16px;margin-top:11px}
+  .iz-lv{font-family:"Poppins";font-weight:700;font-size:14px;line-height:1;opacity:.92}
+  .iz-lv .num{font-size:36px;font-weight:800;margin-left:5px}
+  .iz-next{font-family:"Poppins";font-weight:700;font-size:10.5px;opacity:.85;letter-spacing:.06em;line-height:1.5}
+  .iz-next b{font-size:17px;display:block}
+  .iz-desc{position:relative;margin-top:14px;background:rgba(0,0,0,.24);border-radius:14px;padding:12px 14px}
+  .iz-desc .role{font-weight:800;font-size:13.5px;display:block;margin-bottom:4px}
+  .iz-desc .rtx{font-size:12px;line-height:1.65;opacity:.94}
+  .iz-desc .rmeta{display:flex;gap:16px;margin-top:10px;font-size:10.5px;opacity:.9;font-family:"Poppins";font-weight:600}
+  .iz-desc .rmeta b{font-size:14px;font-weight:800}
+
+  .iz-panel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px;box-shadow:var(--shadow)}
+  .iz-ptitle{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:2px}
+  .iz-ptitle span{font-family:"Poppins";font-weight:700;letter-spacing:.16em;font-size:12px;color:var(--muted)}
+  .iz-ptitle i{height:1px;flex:1;max-width:54px;background:var(--line2)}
+  .iz-radar{overflow:visible}
+  .iz-moves{margin-top:6px}
+  .iz-move{display:flex;align-items:center;gap:10px;padding:8px 4px}
+  .iz-move+.iz-move{border-top:1px solid var(--line)}
+  .iz-move .rk{width:16px;flex:none;font-family:"Poppins";font-weight:800;color:var(--muted2);font-size:12px;text-align:center}
+  .iz-move .barwrap{flex:1;min-width:0;height:24px;border-radius:8px;background:var(--card2);
+    position:relative;display:flex;align-items:center;overflow:hidden}
+  .iz-move .barwrap>i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;
+    background:color-mix(in srgb,var(--mc) 26%,transparent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .iz-move .barwrap .lab{position:relative;display:flex;align-items:center;gap:7px;padding-left:9px;
+    font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iz-move .barwrap .lab .mi{width:18px;height:18px;border-radius:6px;flex:none;display:grid;place-items:center;
+    color:#fff;font-size:11px;font-weight:800}
+  .iz-move .pw{width:34px;flex:none;text-align:right;font-family:"Poppins";font-weight:800;font-size:16px;color:var(--mc)}
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}
@@ -262,7 +309,8 @@
     <div class="head-row">
       <div class="app-name"><div class="mk">再</div>
         <div><b>Life Status</b><span>SELF GROWTH TRACKER</span></div></div>
-      <div class="hbtns"><button class="icobtn" id="themeBtn" title="テーマ切替">◐</button>
+      <div class="hbtns"><button class="icobtn" id="statusBtn" title="ステータスカード">🎴</button>
+        <button class="icobtn" id="themeBtn" title="テーマ切替">◐</button>
         <button class="icobtn" id="menuBtn" title="メニュー">⋯</button></div>
     </div>
     <div class="periodtabs" id="periodTabs">
@@ -332,6 +380,15 @@
     </div>
     <input type="file" id="importFile" accept="application/json" hidden>
     <p style="font-size:11px;color:var(--muted2);margin-top:16px;line-height:1.6">データはこのブラウザ内に自動保存されます。機種変更やバックアップには書き出しを使ってください。</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrimS"></div>
+<div class="sheet" id="sheetS"><div class="grab"></div>
+  <div class="sheet-pad">
+    <div class="sheet-h"><h3>ステータスカード</h3><button class="closex" id="sClose">✕</button></div>
+    <p style="font-size:12px;color:var(--muted);margin:2px 0 16px">あなたの7スキルをまとめた選手カード。記録するほど育ちます。</p>
+    <div id="statusBody"></div>
   </div>
 </div>
 
@@ -858,6 +915,102 @@ $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=ne
   rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!Array.isArray(s.log))throw 0;state=normalize(s);save();closeMenu();render();}catch(err){alert("読み込めませんでした。");}};
   rd.readAsText(f);e.target.value="";};
 
+/* ================= ステータスカード（＋機能） ================= */
+const ROLES={
+  business:{t:"孤高のストラテジスト",d:"価値を生み出し、稼ぐ力で道を切り拓く実力者。数字で結果を示す。"},
+  comm:{t:"信頼を束ねる司令塔",d:"人との縁を大切にし、周囲を惹きつけて味方に変えるムードメーカー。"},
+  new:{t:"未知を拓く開拓者",d:"誰もやっていないことに踏み込み、新しい価値を生み出す冒険家。"},
+  initiative:{t:"先手を打つ先駆者",d:"指示を待たず、自ら動いて状況を作り出していく主導者。"},
+  action:{t:"疾風のアタッカー",d:"考えるより先に動く、圧倒的な行動量で駆け抜ける実行者。"},
+  challenge:{t:"不屈のチャレンジャー",d:"リスクを恐れず、快適圏の外へ出続ける挑戦者。"},
+  love:{t:"心を通わすカリスマ",d:"人の心に寄り添い、深い信頼と好意を築く魅力の持ち主。"},
+};
+function statusAvatar(color,initial){
+  const gid="pg"+Math.random().toString(36).slice(2,6);
+  return`<svg viewBox="0 0 120 128" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(255,255,255,.30)"/><stop offset="1" stop-color="rgba(0,0,0,.30)"/></linearGradient></defs>
+    <rect width="120" height="128" fill="${color}"/>
+    <rect width="120" height="128" fill="url(#${gid})"/>
+    <circle cx="60" cy="50" r="23" fill="rgba(255,255,255,.94)"/>
+    <path d="M18 128 C18 96 36 80 60 80 C84 80 102 96 102 128 Z" fill="rgba(255,255,255,.94)"/>
+    <text x="60" y="120" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="15" fill="${color}">${escapeHtml(initial)}</text>
+  </svg>`;
+}
+function statusRadar(){
+  const N=SKILLS.length,size=300,cx=150,cy=148,R=86;
+  const ang=i=>(-90+i*360/N)*Math.PI/180;
+  let grid="",spokes="",dpts="",dots="",labels="";
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const p=SKILLS.map((s,i)=>`${(cx+Math.cos(ang(i))*R*f).toFixed(1)},${(cy+Math.sin(ang(i))*R*f).toFixed(1)}`).join(" ");
+    grid+=`<polygon points="${p}" fill="none" stroke="var(--line2)" stroke-width="1"/>`;});
+  SKILLS.forEach((s,i)=>{
+    const ex=cx+Math.cos(ang(i))*R,ey=cy+Math.sin(ang(i))*R;
+    spokes+=`<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--line2)" stroke-width="1"/>`;
+    const v=Math.max(0.02,levelOf(s.id)/100),px=cx+Math.cos(ang(i))*R*v,py=cy+Math.sin(ang(i))*R*v;
+    dpts+=`${px.toFixed(1)},${py.toFixed(1)} `;
+    dots+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="${s.color}" stroke="var(--card)" stroke-width="1.5"/>`;
+    const lx=cx+Math.cos(ang(i))*(R+22),ly=cy+Math.sin(ang(i))*(R+22);
+    const anc=Math.abs(lx-cx)<10?"middle":(lx>cx?"start":"end");
+    labels+=`<text x="${lx.toFixed(1)}" y="${(ly-1).toFixed(1)}" text-anchor="${anc}" font-size="10.5" font-weight="700" fill="var(--text)">${s.short}</text>
+      <text x="${lx.toFixed(1)}" y="${(ly+11).toFixed(1)}" text-anchor="${anc}" font-family="Poppins" font-size="11" font-weight="800" fill="${s.color}">${levelOf(s.id)}</text>`;});
+  return`<svg class="iz-radar" viewBox="0 0 ${size} ${size}" width="100%" style="max-width:320px;display:block;margin:2px auto 0" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="rdf" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="var(--accent)" stop-opacity=".5"/><stop offset="1" stop-color="var(--accent2)" stop-opacity=".22"/></radialGradient></defs>
+    ${grid}${spokes}
+    <polygon points="${dpts.trim()}" fill="url(#rdf)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    ${dots}${labels}</svg>`;
+}
+function openStatus(){
+  const total=totalLevel(),r=rankFor(total),nr=nextRank(total),st=streak();
+  const ranked=SKILLS.map(s=>({s,lv:levelOf(s.id)})).sort((a,b)=>b.lv-a.lv);
+  const top=ranked[0];
+  const role=(total===0||top.lv===0)
+    ? {t:"ルーキー",d:"物語はまだ始まったばかり。最初の経験を記録して、自分だけのカードを育てよう。"}
+    : ROLES[top.s.id];
+  const avg=Math.round(total/SKILLS.length);
+  const initial=(state.name||"P").trim().charAt(0)||"P";
+  const card=`<div class="izcard" style="--lc:${r.c}">
+    <div class="iz-top">
+      <div class="iz-portrait">${statusAvatar(r.c,initial)}</div>
+      <div class="iz-id">
+        <span class="iz-badge">${r.g} リーグ</span>
+        <div class="iz-name">${escapeHtml(state.name)}</div>
+        <span class="iz-type">${role.t}</span>
+        <div class="iz-lvrow">
+          <span class="iz-lv">Lv<span class="num">${total}</span></span>
+          <span class="iz-next">NEXT<b class="num">${nr?nr.min-total:"MAX"}</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="iz-desc">
+      <span class="role">${role.t}</span>
+      <span class="rtx">${role.d}</span>
+      <div class="rmeta"><span>合計 <b class="num">${total}</b></span><span>平均 <b class="num">${avg}</b></span>
+        <span>最強 ${top.lv>0?escapeHtml(top.s.short):"—"}</span>${st>0?`<span>🔥<b class="num">${st}</b>日</span>`:""}</div>
+    </div>
+  </div>
+  <div class="iz-panel">
+    <div class="iz-ptitle"><i></i><span>PARAMETERS</span><i></i></div>
+    ${statusRadar()}
+  </div>
+  <div class="iz-panel">
+    <div class="iz-ptitle"><i></i><span>SKILL RANKING</span><i></i></div>
+    <div class="iz-moves">${ranked.map((o,i)=>`
+      <div class="iz-move" style="--mc:${o.s.color}">
+        <span class="rk">${i+1}</span>
+        <span class="barwrap"><i style="width:${Math.max(o.lv,2)}%"></i>
+          <span class="lab"><span class="mi" style="background:${o.s.color}">${o.s.icon}</span>${o.s.short}</span></span>
+        <span class="pw">${o.lv}</span>
+      </div>`).join("")}</div>
+  </div>`;
+  $("#statusBody").innerHTML=card;
+  $("#scrimS").classList.add("on");$("#sheetS").classList.add("on");
+}
+function closeStatus(){$("#scrimS").classList.remove("on");$("#sheetS").classList.remove("on");}
+$("#statusBtn").onclick=openStatus;$("#sClose").onclick=closeStatus;
+$("#scrimS").onclick=e=>{if(e.target===$("#scrimS"))closeStatus();};
+
 /* ================= 期間・ナビ・テーマ ================= */
 $$("#periodTabs button").forEach(b=>b.onclick=()=>{periodMode=b.dataset.p;viewKey=null;render();});
 $("#prevM").onclick=()=>{const k=allKeys(),i=k.indexOf(viewKey);if(i>0){viewKey=k[i-1];render();}};
@@ -870,7 +1023,7 @@ $("#themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("dat
   const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
   const next=cur?(cur==="dark"?"light":"dark"):(dark?"light":"dark");
   applyTheme(next);localStorage.setItem(THEME_KEY,next);};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDetail();closeRecord();closeMenu();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDetail();closeRecord();closeMenu();closeStatus();}});
 
 render();
 
