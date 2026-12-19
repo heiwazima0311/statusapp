@@ -327,6 +327,7 @@
     <div class="field" style="margin-top:14px"><label>プレイヤー名</label><input type="text" id="mName" maxlength="16"></div>
     <div class="quick-chips" style="margin-top:6px">
       <button class="qchip" id="exportBtn">⬇ バックアップ書き出し</button>
+      <button class="qchip" id="csvBtn">📊 CSV書き出し（分析用）</button>
       <button class="qchip" id="importBtn">⬆ 読み込み</button>
       <button class="qchip" id="resetBtn" style="color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line2))">⟲ 全リセット</button>
     </div>
@@ -853,6 +854,14 @@ $("#menuBtn").onclick=openMenu;$("#mClose").onclick=closeMenu;$("#scrimM").oncli
 $("#mName").onchange=e=>{state.name=e.target.value.trim()||"プレイヤー";save();render();};
 $("#resetBtn").onclick=()=>{if(confirm("すべての記録を消去して最初からやり直しますか？（取り消せません）")){state=defaultState();save();closeMenu();render();}};
 $("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`life-status_${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href);};
+$("#csvBtn").onclick=()=>{const blob=new Blob(["\uFEFF"+toCSV()],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`life-status_records_${todayISO()}.csv`;a.click();URL.revokeObjectURL(a.href);};
+function toCSV(){
+  const q=v=>{v=v==null?"":String(v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const iso=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+  const rows=[["datetime","ts","skill_id","skill_name","text","pts","income_man"]];
+  [...state.log].sort((a,b)=>a.ts-b.ts).forEach(e=>{const s=SK(e.skill);
+    rows.push([iso(e.ts),e.ts,e.skill,s?s.short:e.skill,e.text,e.pts??"",e.income??""]);});
+  return rows.map(r=>r.map(q).join(",")).join("\r\n")+"\r\n";}
 $("#importBtn").onclick=()=>$("#importFile").click();
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!Array.isArray(s.log))throw 0;state=normalize(s);save();closeMenu();render();}catch(err){alert("読み込めませんでした。");}};
