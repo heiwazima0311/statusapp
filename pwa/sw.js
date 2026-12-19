@@ -1,7 +1,7 @@
 /* Life Status — Service Worker
    アプリ本体をキャッシュしてオフライン動作させる。
    フォント(Google Fonts)は初回オンライン時にキャッシュし、以降はオフラインでも表示できる。 */
-const CACHE = "life-status-shell-v1";
+const CACHE = "life-status-shell-v2";
 const FONT_CACHE = "life-status-fonts-v1";
 const SHELL = [
   "./",
